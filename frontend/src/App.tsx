@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { MouseEvent } from "react";
 import { reviewRequest } from "./api";
 import { downloadText } from "./download";
+import LiquidBlob from "./LiquidBlob";
 import type { ReviewResult } from "./types";
 
 /** Named samples, so judges can pick one and see a different result each time. */
@@ -210,6 +211,7 @@ export default function App() {
         <div className="orb orb-1" />
         <div className="orb orb-2" />
         <div className="orb orb-3" />
+        <LiquidBlob id="bg-blob" className="blob-bg" />
       </div>
 
       <header className="hero" onMouseMove={tilt} onMouseLeave={untilt}>
@@ -227,6 +229,9 @@ export default function App() {
               <span>Works without an AI key</span>
               <span>You approve every brief</span>
             </div>
+          </div>
+          <div className="blob-stage">
+            <LiquidBlob id="hero-blob" className="blob-hero" />
           </div>
         </div>
       </header>
