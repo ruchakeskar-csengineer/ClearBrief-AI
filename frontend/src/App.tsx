@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { MouseEvent } from "react";
 import { reviewRequest } from "./api";
 import { downloadText } from "./download";
-import LiquidBlob from "./LiquidBlob";
+import Character from "./Character";
 import type { ReviewResult } from "./types";
 
 /** Named samples, so judges can pick one and see a different result each time. */
@@ -210,9 +210,7 @@ export default function App() {
         <div className="grid-floor" />
         <div className="orb orb-1" />
         <div className="orb orb-2" />
-        <div className="orb orb-3" />
-        <LiquidBlob id="bg-blob" className="blob-bg" />
-      </div>
+        <div className="orb orb-3" />      </div>
 
       <header className="hero" onMouseMove={tilt} onMouseLeave={untilt}>
         <div className="wrap hero-grid">
@@ -231,7 +229,7 @@ export default function App() {
             </div>
           </div>
           <div className="blob-stage">
-            <LiquidBlob id="hero-blob" className="blob-hero" />
+            <Character />
           </div>
         </div>
       </header>
