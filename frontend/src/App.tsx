@@ -2,23 +2,59 @@ import { useMemo, useState } from "react";
 import { reviewRequest } from "./api";
 import type { ReviewResult } from "./types";
 
-const SAMPLE =
-  "Make me a modern website, ASAP, with all features. We need 5 pages. Content is provided by us.";
+/** Three sample requests, so judges can try the app in one click. */
+const SAMPLES = [
+  "Make me a modern website, ASAP, with all features. We need 5 pages. Content is provided by us.",
+  "Build a 3-page portfolio site. Deadline is 15 Dec 2026. We will send the photos. Done when the client approves it.",
+  "Hi! Hope you're well. Need a blog website, 6 pages. We will send all the text and images by 1 Feb 2027. Finished when approved.",
+];
 
-/** Wrap vague words in the original text so they stand out. */
-function Highlighted({ text, terms }: { text: string; terms: string[] }) {
-  if (terms.length === 0) return <>{text}</>;
-  const pattern = new RegExp(`\\b(${terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})\\b`, "gi");
-  const parts = text.split(pattern);
+const escapeRe = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * Shows the original request.
+ * - The active quote (from a clicked item) is shaded so the user can see where it came from.
+ * - Vague words are underlined in amber.
+ */
+function Highlighted({ text, terms, quote }: { text: string; terms: string[]; quote: string | null }) {
+  // Step 1: split out the quote, if one is active.
+  const quoteParts: { value: string; isQuote: boolean }[] = [];
+  if (quote) {
+    const re = new RegExp(escapeRe(quote), "i");
+    const m = text.match(re);
+    if (m && m.index !== undefined) {
+      quoteParts.push({ value: text.slice(0, m.index), isQuote: false });
+      quoteParts.push({ value: text.slice(m.index, m.index + m[0].length), isQuote: true });
+      quoteParts.push({ value: text.slice(m.index + m[0].length), isQuote: false });
+    } else {
+      quoteParts.push({ value: text, isQuote: false });
+    }
+  } else {
+    quoteParts.push({ value: text, isQuote: false });
+  }
+
+  // Step 2: inside the non-quote parts, mark vague words.
+  const vaguePattern = terms.length
+    ? new RegExp(`\\b(${terms.map(escapeRe).join("|")})\\b`, "gi")
+    : null;
+
+  let key = 0;
   return (
     <>
-      {parts.map((part, i) =>
-        terms.some((t) => t.toLowerCase() === part.toLowerCase()) ? (
-          <mark key={i} className="vague" title="Vague word: needs a clear meaning">{part}</mark>
-        ) : (
-          <span key={i}>{part}</span>
-        )
-      )}
+      {quoteParts.map((part) => {
+        if (part.isQuote) {
+          return <mark key={key++} className="quote">{part.value}</mark>;
+        }
+        if (!vaguePattern) return <span key={key++}>{part.value}</span>;
+        return part.value.split(vaguePattern).map((piece) => {
+          const isVague = terms.some((t) => t.toLowerCase() === piece.toLowerCase());
+          return isVague ? (
+            <mark key={key++} className="vague" title="Vague word: needs a clear meaning">{piece}</mark>
+          ) : (
+            <span key={key++}>{piece}</span>
+          );
+        });
+      })}
     </>
   );
 }
@@ -32,6 +68,8 @@ export default function App() {
   const [result, setResult] = useState<ReviewResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [activeQuote, setActiveQuote] = useState<string | null>(null);
+  const [sampleIndex, setSampleIndex] = useState(0);
 
   // Editable brief: starts from the result, then the user can change it.
   const [summary, setSummary] = useState("");
@@ -51,6 +89,7 @@ export default function App() {
     }
     setLoading(true);
     setError(null);
+    setActiveQuote(null);
     try {
       const r = await reviewRequest(input);
       setResult(r);
@@ -58,13 +97,25 @@ export default function App() {
       setDeliverables(r.items.filter((i) => i.status === "confirmed").map((i) => `- ${i.text}`).join("\n"));
       setOpenText(r.open_decisions.map((d) => `- To be confirmed: ${d}`).join("\n") || "None found.");
       setChecklistText(r.checklist.join("\n"));
-      setQuestionsText(r.questions.map((q, i) => `${i + 1}. ${q}`).join("\n"));
+      setQuestionsText(r.questions.map((q, i) => `${i + 1}. ${q}`).join("\n") || "No questions needed. Every key detail is covered.");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong. Please try again.");
       setResult(null);
     } finally {
       setLoading(false);
     }
+  }
+
+  function trySample() {
+    const next = SAMPLES[sampleIndex % SAMPLES.length];
+    setInput(next);
+    setSampleIndex(sampleIndex + 1);
+    setError(null);
+  }
+
+  function toggleQuote(quote: string | null) {
+    if (!quote) return;
+    setActiveQuote((current) => (current === quote ? null : quote));
   }
 
   const briefText = [
@@ -106,7 +157,7 @@ export default function App() {
           <button className="primary" onClick={handleReview} disabled={loading}>
             {loading ? "Reviewing..." : "Review"}
           </button>
-          <button onClick={() => setInput(SAMPLE)} type="button">Try a sample</button>
+          <button onClick={trySample} type="button">Try a sample</button>
         </div>
         {error && <p className="error" role="alert">{error}</p>}
       </section>
@@ -114,8 +165,13 @@ export default function App() {
       {result && (
         <>
           <section className="card">
-            <h2>2. Original request, with vague words highlighted</h2>
-            <p className="original"><Highlighted text={result.original} terms={vagueList} /></p>
+            <h2>2. Original request</h2>
+            <p className="muted">
+              Click any Confirmed or Unclear item below to see its exact words here. Vague words are underlined.
+            </p>
+            <p className="original">
+              <Highlighted text={result.original} terms={vagueList} quote={activeQuote} />
+            </p>
             <p className="muted">
               Extraction: {result.extraction_source === "llm" ? "AI model" : "rule-based (no AI key set)"}.
               {result.dropped_items > 0 && ` ${result.dropped_items} item(s) removed because their quote was not found in the original.`}
@@ -127,22 +183,34 @@ export default function App() {
               <h3>Confirmed ({confirmed.length})</h3>
               {confirmed.length === 0 && <p className="muted">Nothing is clearly stated yet.</p>}
               {confirmed.map((i, idx) => (
-                <div className="item" key={idx}>
+                <button
+                  type="button"
+                  className={`item clickable ${activeQuote === i.quote ? "active" : ""}`}
+                  key={idx}
+                  onClick={() => toggleQuote(i.quote)}
+                  aria-pressed={activeQuote === i.quote}
+                >
                   <div>{i.text}</div>
                   {i.quote && <blockquote>&ldquo;{i.quote}&rdquo;</blockquote>}
                   <span className="tag">{i.category}</span>
-                </div>
+                </button>
               ))}
             </div>
             <div className="card col unclear">
               <h3>Unclear ({unclear.length})</h3>
               {unclear.length === 0 && <p className="muted">No unclear wording found.</p>}
               {unclear.map((i, idx) => (
-                <div className="item" key={idx}>
+                <button
+                  type="button"
+                  className={`item clickable ${activeQuote === i.quote ? "active" : ""}`}
+                  key={idx}
+                  onClick={() => toggleQuote(i.quote)}
+                  aria-pressed={activeQuote === i.quote}
+                >
                   <div>{i.text}</div>
                   {i.quote && <blockquote>&ldquo;{i.quote}&rdquo;</blockquote>}
                   <span className="tag">{i.category}</span>
-                </div>
+                </button>
               ))}
             </div>
             <div className="card col missing">

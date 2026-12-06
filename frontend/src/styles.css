@@ -51,3 +51,11 @@ footer { margin: 24px 0; }
 @media (max-width: 760px) {
   .columns { grid-template-columns: 1fr; }
 }
+
+/* Clickable items: the whole item is a button that reads like plain text. */
+button.item { display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; padding: 10px 8px; min-height: 0; }
+button.item.clickable:hover { background: var(--teal-soft); }
+button.item.active { background: var(--teal-soft); outline: 2px solid var(--teal); outline-offset: -2px; border-radius: 6px; }
+button.item:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
+/* The quote shown in the original request when an item is selected. */
+mark.quote { background: #99f6e4; color: #0f172a; padding: 0 2px; border-radius: 3px; box-shadow: 0 0 0 2px #14b8a6; }
