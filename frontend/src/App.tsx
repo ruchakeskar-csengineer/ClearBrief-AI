@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { MouseEvent } from "react";
-import { reviewRequest } from "./api";
+import { extractFile, reviewRequest } from "./api";
 import { downloadText } from "./download";
 import Character from "./Character";
 import type { ReviewResult } from "./types";
@@ -24,9 +24,12 @@ const SAMPLES = [
 /** The kinds of input a user can add. They are for the user's own organisation only. */
 const SOURCE_TYPES = ["Client message", "Email", "WhatsApp chat", "Call notes", "Team notes", "Other"];
 
-const MAX_CHARACTERS = 8000;
+/** Long enough for a whole document, but still under the server's limit. */
+const MAX_CHARACTERS = 30000;
 
-type Source = { id: number; label: string; text: string };
+const FILE_TYPES = ".txt,.md,.csv,.eml,.json,.pdf,.docx";
+
+type Source = { id: number; label: string; text: string; fileName?: string };
 
 const STEPS = [
   {
@@ -118,6 +121,9 @@ export default function App() {
   const [activeQuote, setActiveQuote] = useState<string | null>(null);
   const [activeSample, setActiveSample] = useState<number | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
+  const [uploadingId, setUploadingId] = useState<number | null>(null);
+  // The inputs as they were when the last review ran, so each point can show its source.
+  const [reviewSources, setReviewSources] = useState<Source[]>([]);
 
   // Editable brief: starts from the result, then the user can change it.
   const [summary, setSummary] = useState("");
@@ -159,6 +165,7 @@ export default function App() {
     try {
       const r = await reviewRequest(combined);
       setResult(r);
+      setReviewSources(sources.filter((s) => s.text.trim()));
       setSummary(r.original);
       setDeliverables(r.items.filter((i) => i.status === "confirmed").map((i) => `- ${i.text}`).join("\n"));
       setOpenText(r.open_decisions.map((d) => `- To be confirmed: ${d}`).join("\n") || "None found.");
@@ -194,6 +201,33 @@ export default function App() {
     setSources((list) =>
       list.length > 1 ? list.filter((s) => s.id !== id) : list.map((s) => (s.id === id ? { ...s, text: "" } : s))
     );
+  }
+
+  /** Reads a file into one input box. Text from several files is added one after another. */
+  async function handleFile(id: number, file: File) {
+    setUploadingId(id);
+    setError(null);
+    try {
+      const r = await extractFile(file);
+      setSources((list) =>
+        list.map((s) =>
+          s.id === id
+            ? { ...s, text: s.text.trim() ? `${s.text.trim()}\n\n${r.text}` : r.text, fileName: r.filename }
+            : s
+        )
+      );
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "The file could not be read. Please try again.");
+    } finally {
+      setUploadingId(null);
+    }
+  }
+
+  /** The label of the input that a point's quote came from, if any. */
+  function sourceFor(quote: string | null): string | null {
+    if (!quote) return null;
+    const q = quote.toLowerCase();
+    return reviewSources.find((s) => s.text.toLowerCase().includes(q))?.label ?? null;
   }
 
   function toggleQuote(quote: string | null) {
@@ -238,6 +272,12 @@ export default function App() {
     "Questions for the client:",
     questionsText,
   ].join("\n");
+
+  const mailtoHref =
+    `mailto:?subject=${encodeURIComponent("Questions about our project")}` +
+    `&body=${encodeURIComponent(
+      `Hi,\n\nBefore we start, could you help us answer these questions?\n\n${questionsText}\n\nThank you.`
+    )}`;
 
   return (
     <div className="page">
@@ -332,6 +372,24 @@ export default function App() {
                 }
                 aria-label={`Input ${i + 1}: ${s.label}`}
               />
+              <div className="source-tools">
+                <label className="ghost file-btn">
+                  {uploadingId === s.id ? "Reading file…" : "Upload file"}
+                  <input
+                    type="file"
+                    accept={FILE_TYPES}
+                    disabled={uploadingId !== null}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) handleFile(s.id, file);
+                      e.target.value = "";
+                    }}
+                  />
+                </label>
+                <span className="muted small">
+                  {s.fileName ? `Loaded: ${s.fileName}` : "Accepts .txt, .md, .csv, .eml, .json, .pdf, .docx (5 MB max)"}
+                </span>
+              </div>
             </div>
           ))}
 
@@ -410,6 +468,7 @@ export default function App() {
                     <span className="item-text">{i.text}</span>
                     {i.quote && <blockquote>“{i.quote}”</blockquote>}
                     <span className="tag">{i.category}</span>
+                    {sourceFor(i.quote) && <span className="tag from">From: {sourceFor(i.quote)}</span>}
                   </button>
                 ))}
               </div>
@@ -429,6 +488,7 @@ export default function App() {
                     <span className="item-text">{i.text}</span>
                     {i.quote && <blockquote>“{i.quote}”</blockquote>}
                     <span className="tag">{i.category}</span>
+                    {sourceFor(i.quote) && <span className="tag from">From: {sourceFor(i.quote)}</span>}
                   </button>
                 ))}
               </div>
@@ -464,6 +524,7 @@ export default function App() {
                 <button onClick={() => downloadText("clearbrief-brief.txt", briefText)}>Download brief (.txt)</button>
                 <button onClick={() => copy(checklistText, "Checklist")}>Copy checklist</button>
                 <button onClick={() => copy(questionsText, "Questions")}>Copy questions</button>
+                <a className="ghost link-button" href={mailtoHref}>Email questions to client</a>
               </div>
             </section>
           </>

@@ -18,7 +18,7 @@ class VagueTerm(BaseModel):
 
 
 class ReviewRequest(BaseModel):
-    text: str = Field(..., min_length=1, max_length=8000)
+    text: str = Field(..., min_length=1, max_length=30000)
 
 
 class ReviewResponse(BaseModel):

@@ -892,6 +892,56 @@ button.ghost {
   padding: 0.5rem 1rem;
 }
 
+/* ---------- File upload, source tags and email link ---------- */
+
+.source-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.file-btn,
+.link-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--purple);
+  background: transparent;
+  color: #d9c2ff;
+  font-weight: 600;
+  text-decoration: none;
+  position: relative;
+  cursor: pointer;
+}
+
+.file-btn:hover,
+.link-button:hover {
+  box-shadow: 0 0 18px rgba(157, 77, 255, 0.6);
+}
+
+.file-btn input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.file-btn:focus-within,
+.link-button:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 2px;
+}
+
+.tag.from {
+  margin-left: 8px;
+  color: var(--blue);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
