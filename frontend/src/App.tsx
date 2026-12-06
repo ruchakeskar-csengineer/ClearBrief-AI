@@ -228,16 +228,6 @@ export default function App() {
               <span>You approve every brief</span>
             </div>
           </div>
-          <div className="cube-stage" aria-hidden="true">
-            <div className="cube">
-              <span className="face face-1" />
-              <span className="face face-2" />
-              <span className="face face-3" />
-              <span className="face face-4" />
-              <span className="face face-5" />
-              <span className="face face-6" />
-            </div>
-          </div>
         </div>
       </header>
 
