@@ -20,8 +20,8 @@ It then gives you an editable brief, a checklist built only from confirmed point
 
 | What | Link |
 |---|---|
-| Live app | _team to add after deployment_ |
-| Backend health check | _team to add after deployment_ |
+| Live app | https://clear-brief-ai.vercel.app/ |
+| Backend health check | https://clearbrief-api.onrender.com/health |
 | Source code | this repository |
 
 ## How to use it

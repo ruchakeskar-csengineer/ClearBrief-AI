@@ -3,8 +3,8 @@
 Round 2 closes **Tuesday 8 Dec 2026, 10:00 AM IST**. Late submissions are not evaluated.
 
 ## Required items (only the team leader submits the project; each member also files their own entry)
-- [ ] Working project link (frontend URL) - opens without sign-in
-- [ ] Source-code repository link (GitHub) - opens without sign-in
+- [x] Working project link: https://clear-brief-ai.vercel.app/ (no sign-in needed)
+- [x] Source-code repository link: https://github.com/ruchakeskar-csengineer/ClearBrief-AI (public)
 - [ ] Updated project PDF (uploaded to Drive, "Anyone with the link: Viewer")
 - [ ] List of completed features (see "Completed features" below)
 - [ ] Technology and implementation details (see README and "Project layout")
