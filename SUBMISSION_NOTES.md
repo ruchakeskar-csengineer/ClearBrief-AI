@@ -31,18 +31,18 @@ Round 2 closes **Tuesday 8 Dec 2026, 10:00 AM IST**. Late submissions are not ev
 - Works on phone and laptop widths (checked in a headless browser at 390px wide: no horizontal scrolling, no console errors)
 - Optional AI extraction (Claude API, JSON-only, quote check, one retry), used only when ANTHROPIC_API_KEY is set
 
-## Test results (15-request test set)
+## Test results (16-request test set)
 Run `python -m tests.eval_requests` from `backend/`. Current results:
-- Quote check: 47/47 extracted items passed (target 100%)
-- Vague-word detection: 15/15 requests exactly right
-- Missing-decision detection: 15/15 requests exactly right
+- Quote check: 48/48 extracted items passed (target 100%)
+- Vague-word detection: 16/16 requests exactly right
+- Missing-decision detection: 16/16 requests exactly right
 
 **Honest caveat:** the rules were tuned on these same 15 requests, so these numbers measure the test set, not real-world accuracy. Add the requests collected in Sneha's interviews to the set and report the new results. Two of the expected values were corrected during testing, and the reasons are recorded in the test file's history.
 
 ## Changes from the Round 1 plan (fill in with the real changes)
 - Round 1 planned a 3-screen app (input, results, editable brief). Round 2 built a single review screen with the same three columns and the editable brief below them. The product workflow is the same.
 - Round 1 planned the AI extraction as the main path. Round 2 uses a rule-based extractor as the default, so the product works without an AI key. The AI path is built and switches on when a key is set. It has not yet been tested against a live key.
-- Round 1 planned 15 to 20 test requests. Round 2 has a 15-request test set with an evaluation script and unit tests (11 tests).
+- Round 1 planned 15 to 20 test requests. Round 2 has a 16-request test set with an evaluation script and unit tests (12 tests).
 - Round 1 planned a Drive-based team workflow and deployment. [team to confirm the live URLs and the GitHub repository]
 - [team to add any other real changes]
 
