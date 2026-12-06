@@ -1,0 +1,141 @@
+[
+  {
+    "id": 1,
+    "text": "Make me a modern website, ASAP, with all features. We need 5 pages. Content is provided by us.",
+    "vague": [
+      "modern",
+      "asap",
+      "all features"
+    ],
+    "missing": [
+      "deadline",
+      "definition_of_done"
+    ]
+  },
+  {
+    "id": 2,
+    "text": "Build a 3-page portfolio site. Deadline is 15 Dec 2026. We will send the photos. Done when the client approves it.",
+    "vague": [],
+    "missing": []
+  },
+  {
+    "id": 3,
+    "text": "I need a logo and a landing page. Please make it simple and quick.",
+    "vague": [
+      "simple",
+      "quick"
+    ],
+    "missing": [
+      "deadline",
+      "scope",
+      "content_owner",
+      "definition_of_done"
+    ]
+  },
+  {
+    "id": 4,
+    "text": "We need an online shop with 10 product pages and a checkout. Our team will provide product photos and descriptions by 20 Jan 2027. Finished when the client signs off.",
+    "vague": [],
+    "missing": []
+  },
+  {
+    "id": 5,
+    "text": "Can you build a user-friendly app? Something nice, good quality.",
+    "vague": [
+      "user-friendly",
+      "nice",
+      "good"
+    ],
+    "missing": [
+      "deadline",
+      "scope",
+      "content_owner",
+      "definition_of_done"
+    ]
+  },
+  {
+    "id": 6,
+    "text": "Hi! Hope you're well. Just wanted to check if you can help with a small website.",
+    "vague": [],
+    "missing": [
+      "deadline",
+      "scope",
+      "content_owner",
+      "definition_of_done"
+    ]
+  },
+  {
+    "id": 7,
+    "text": "Build a dashboard with login, search and charts. Must work on mobile. Deliver in 2 weeks. Two screens. We provide the data. Done when tested.",
+    "vague": [],
+    "missing": []
+  },
+  {
+    "id": 8,
+    "text": "Make a restaurant menu page, 1 page, photos from us, done when the owner approves, by Friday.",
+    "vague": [],
+    "missing": []
+  },
+  {
+    "id": 9,
+    "text": "Need a blog website, 6 pages. We will send all the text and images by 1 Feb 2027. Finished when approved.",
+    "vague": [],
+    "missing": []
+  },
+  {
+    "id": 10,
+    "text": "ASAP please, make the app good and modern with all the usual features.",
+    "vague": [
+      "asap",
+      "good",
+      "modern"
+    ],
+    "missing": [
+      "deadline",
+      "scope",
+      "content_owner",
+      "definition_of_done"
+    ]
+  },
+  {
+    "id": 11,
+    "text": "Create a 4 screen mobile app for tutoring bookings. Deadline 30 Jan 2027. Tutors will provide profile photos. Completed when 10 test bookings work.",
+    "vague": [],
+    "missing": []
+  },
+  {
+    "id": 12,
+    "text": "Website for my bakery. Client content will be provided by the client by 10 Dec. Simple layout.",
+    "vague": [
+      "simple"
+    ],
+    "missing": [
+      "scope",
+      "definition_of_done"
+    ]
+  },
+  {
+    "id": 13,
+    "text": "We want a landing page with 1 hero section, a pricing table and a form. Due 12 Dec 2026, 6 pm IST. We send the copy. Accepted when the client signs off.",
+    "vague": [],
+    "missing": []
+  },
+  {
+    "id": 14,
+    "text": "Make the website nice and fast, under 2 seconds load time. 5 pages. Content from us. Deadline 1 Mar 2027. Done when the client approves.",
+    "vague": [
+      "nice"
+    ],
+    "missing": []
+  },
+  {
+    "id": 15,
+    "text": "Build me an e-commerce site. Budget is limited. Two weeks.",
+    "vague": [],
+    "missing": [
+      "scope",
+      "content_owner",
+      "definition_of_done"
+    ]
+  }
+]

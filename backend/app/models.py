@@ -1,0 +1,32 @@
+from typing import List, Literal, Optional
+from pydantic import BaseModel, Field
+
+Status = Literal["confirmed", "unclear", "missing"]
+Category = Literal["deliverable", "feature", "constraint", "date", "responsibility", "other"]
+
+
+class Item(BaseModel):
+    category: Category
+    status: Status
+    text: str
+    quote: Optional[str] = None  # exact words copied from the original request
+
+
+class VagueTerm(BaseModel):
+    term: str
+    note: str
+
+
+class ReviewRequest(BaseModel):
+    text: str = Field(..., min_length=1, max_length=8000)
+
+
+class ReviewResponse(BaseModel):
+    original: str
+    items: List[Item]
+    vague_terms: List[VagueTerm]
+    open_decisions: List[str]
+    checklist: List[str]
+    questions: List[str]
+    extraction_source: Literal["llm", "rules"]
+    dropped_items: int = 0  # items removed because their quote was not found
