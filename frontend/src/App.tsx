@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import type { MouseEvent } from "react";
 import { reviewRequest } from "./api";
 import { downloadText } from "./download";
 import type { ReviewResult } from "./types";
@@ -20,11 +21,48 @@ const SAMPLES = [
 ];
 
 const STEPS = [
-  { title: "Paste", text: "Drop in the client message exactly as it was sent." },
-  { title: "Review", text: "Every point is sorted into Confirmed, Unclear or Missing." },
-  { title: "Edit", text: "Fill the gaps. Unknowns stay marked “To be confirmed”." },
-  { title: "Send", text: "Copy the brief, checklist or client questions in one click." },
+  {
+    title: "Paste",
+    text: "Copy the client's message exactly as they wrote it, including any greeting or extra detail. Do not tidy it up first.",
+  },
+  {
+    title: "Review",
+    text: "ClearBrief sorts every point into Confirmed, Unclear or Missing, and shows the exact words each point came from.",
+  },
+  {
+    title: "Edit",
+    text: "Fill the gaps in the brief. Anything still unknown stays marked “To be confirmed”, so nothing is guessed.",
+  },
+  {
+    title: "Send",
+    text: "Copy the brief, the checklist or the ranked client questions, or download the brief as a text file.",
+  },
 ];
+
+const FEATURES = [
+  {
+    title: "Quote-checked",
+    text: "Every confirmed point must match words that are really in the request. If a quote cannot be found, the point is removed, so nothing is invented.",
+  },
+  {
+    title: "Vague-word detector",
+    text: "Words such as “modern”, “quick”, “ASAP” and “all features” mean different things to different people. They are underlined so you can ask about them.",
+  },
+  {
+    title: "Missing decisions",
+    text: "Every project needs a deadline, a clear scope, an owner for the content, and a definition of “finished”. ClearBrief checks for all four.",
+  },
+  {
+    title: "Editable brief",
+    text: "The result is a brief you can change before you use it. Copy it, download it as a .txt file, or paste it into an email.",
+  },
+];
+
+const COLUMN_INFO = {
+  confirmed: "Clearly stated in the request. Click an item to see the exact quote it came from.",
+  unclear: "Mentioned, but too vague to build on. Each one needs a clear answer from the client.",
+  missing: "Key decisions that the request does not mention at all. Ask the client about these first.",
+};
 
 const escapeRe = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -81,4 +119,322 @@ export default function App() {
 
   const confirmed = useMemo(() => result?.items.filter((i) => i.status === "confirmed") ?? [], [result]);
   const unclear = useMemo(() => result?.items.filter((i) => i.status === "unclear") ?? [], [result]);
-  const vagueList = useMemo(() => result?.vague_terms.map((v) => v.term) ?? [],
+  const vagueList = useMemo(() => result?.vague_terms.map((v) => v.term) ?? [], [result]);
+
+  // Hide the "Copied" message after a moment.
+  useEffect(() => {
+    if (!copied) return;
+    const t = setTimeout(() => setCopied(null), 1600);
+    return () => clearTimeout(t);
+  }, [copied]);
+
+  async function handleReview() {
+    if (!input.trim()) {
+      setError("Please paste a project request first.");
+      return;
+    }
+    setLoading(true);
+    setError(null);
+    setActiveQuote(null);
+    try {
+      const r = await reviewRequest(input);
+      setResult(r);
+      setSummary(r.original);
+      setDeliverables(r.items.filter((i) => i.status === "confirmed").map((i) => `- ${i.text}`).join("\n"));
+      setOpenText(r.open_decisions.map((d) => `- To be confirmed: ${d}`).join("\n") || "None found.");
+      setChecklistText(r.checklist.join("\n"));
+      setQuestionsText(
+        r.questions.map((q, i) => `${i + 1}. ${q}`).join("\n") || "No questions needed. Every key detail is covered."
+      );
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Something went wrong. Please try again.");
+      setResult(null);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function pickSample(index: number) {
+    setInput(SAMPLES[index].text);
+    setActiveSample(index);
+    setError(null);
+  }
+
+  function toggleQuote(quote: string | null) {
+    if (!quote) return;
+    setActiveQuote((current) => (current === quote ? null : quote));
+  }
+
+  function copy(text: string, label: string) {
+    navigator.clipboard?.writeText(text).catch(() => {});
+    setCopied(label);
+  }
+
+  /** Makes the hero tilt in 3D toward the mouse pointer. */
+  function tilt(e: MouseEvent<HTMLElement>) {
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    e.currentTarget.style.setProperty("--rx", `${(-y * 8).toFixed(2)}deg`);
+    e.currentTarget.style.setProperty("--ry", `${(x * 10).toFixed(2)}deg`);
+  }
+
+  function untilt(e: MouseEvent<HTMLElement>) {
+    e.currentTarget.style.setProperty("--rx", "0deg");
+    e.currentTarget.style.setProperty("--ry", "0deg");
+  }
+
+  const briefText = [
+    "PROJECT BRIEF",
+    "",
+    "Original request:",
+    summary,
+    "",
+    "Confirmed requirements:",
+    deliverables,
+    "",
+    "Still to be confirmed:",
+    openText,
+    "",
+    "Checklist:",
+    checklistText,
+    "",
+    "Questions for the client:",
+    questionsText,
+  ].join("\n");
+
+  return (
+    <div className="page">
+      <div className="bg" aria-hidden="true">
+        <div className="grid-floor" />
+        <div className="orb orb-1" />
+        <div className="orb orb-2" />
+        <div className="orb orb-3" />
+      </div>
+
+      <header className="hero" onMouseMove={tilt} onMouseLeave={untilt}>
+        <div className="wrap hero-grid">
+          <div className="hero-inner">
+            <p className="eyebrow">Team purnashishhacks1608 · CodeCrafters India 2026</p>
+            <h1>ClearBrief AI</h1>
+            <p className="lede">
+              Vague client requests cause late projects and angry invoices. Paste the request here and
+              ClearBrief turns it into a checked, editable brief. Every confirmed point shows the exact
+              words it came from, so you always know what the client really said.
+            </p>
+            <div className="hero-badges">
+              <span>No sign-in needed</span>
+              <span>Works without an AI key</span>
+              <span>You approve every brief</span>
+            </div>
+          </div>
+          <div className="cube-stage" aria-hidden="true">
+            <div className="cube">
+              <span className="face face-1" />
+              <span className="face face-2" />
+              <span className="face face-3" />
+              <span className="face face-4" />
+              <span className="face face-5" />
+              <span className="face face-6" />
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main className="wrap">
+        <ol className="steps" aria-label="How it works">
+          {STEPS.map((s, i) => (
+            <li key={s.title} className="step">
+              <span className="step-num">{i + 1}</span>
+              <div>
+                <strong>{s.title}</strong>
+                <p>{s.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+
+        <section className="features" aria-label="What ClearBrief checks">
+          {FEATURES.map((f) => (
+            <div key={f.title} className="feature">
+              <h3>{f.title}</h3>
+              <p>{f.text}</p>
+            </div>
+          ))}
+        </section>
+
+        <section className="card input-card">
+          <div className="card-head">
+            <h2>Paste the project request</h2>
+            <span className="muted small">{input.length} / 8000 characters</span>
+          </div>
+          <p className="card-desc">
+            Works best with the client's own message, from email, WhatsApp or a call note. Try a sample
+            below if you want to see the result first.
+          </p>
+          <textarea
+            id="request"
+            rows={6}
+            value={input}
+            maxLength={8000}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="Paste the client message here…"
+            aria-label="Project request"
+          />
+          <div className="samples">
+            <span className="muted small">Try a sample:</span>
+            {SAMPLES.map((s, i) => (
+              <button
+                key={s.label}
+                type="button"
+                className={`chip ${activeSample === i ? "chip-on" : ""}`}
+                onClick={() => pickSample(i)}
+              >
+                {s.label}
+              </button>
+            ))}
+          </div>
+          <div className="row">
+            <button className="primary" onClick={handleReview} disabled={loading}>
+              {loading ? "Reviewing…" : "Review request"}
+            </button>
+          </div>
+          {error && <p className="error" role="alert">{error}</p>}
+        </section>
+
+        {result && (
+          <>
+            <section className="summary" aria-label="Summary">
+              <div className="stat stat-confirmed"><b>{confirmed.length}</b><span>Confirmed</span></div>
+              <div className="stat stat-unclear"><b>{unclear.length}</b><span>Unclear</span></div>
+              <div className="stat stat-missing"><b>{result.open_decisions.length}</b><span>Missing</span></div>
+              <div className="stat-note muted small">
+                {result.extraction_source === "llm" ? "Extracted with an AI model" : "Extracted with rules (no AI key)"}
+                {result.dropped_items > 0 && ` · ${result.dropped_items} item(s) removed: quote not found in the original`}
+              </div>
+            </section>
+
+            <section className="card">
+              <div className="card-head">
+                <h2>Original request</h2>
+                <span className="muted small">Click a Confirmed or Unclear item to see its words here</span>
+              </div>
+              <p className="card-desc">
+                This is the exact text you pasted. The highlighted words show where each point came from,
+                and the dotted yellow words are the ones that need a clearer meaning.
+              </p>
+              <p className="original">
+                <Highlighted text={result.original} terms={vagueList} quote={activeQuote} />
+              </p>
+              <p className="legend small muted">
+                <mark className="vague">vague word</mark> <mark className="quote">selected quote</mark>
+              </p>
+            </section>
+
+            <section className="columns">
+              <div className="col confirmed">
+                <h3><span className="dot" />Confirmed <span className="count">{confirmed.length}</span></h3>
+                <p className="col-desc">{COLUMN_INFO.confirmed}</p>
+                {confirmed.length === 0 && <p className="muted col-empty">Nothing is clearly stated yet.</p>}
+                {confirmed.map((i, idx) => (
+                  <button
+                    type="button"
+                    className={`item ${activeQuote === i.quote ? "active" : ""}`}
+                    key={idx}
+                    onClick={() => toggleQuote(i.quote)}
+                    aria-pressed={activeQuote === i.quote}
+                  >
+                    <span className="item-text">{i.text}</span>
+                    {i.quote && <blockquote>“{i.quote}”</blockquote>}
+                    <span className="tag">{i.category}</span>
+                  </button>
+                ))}
+              </div>
+
+              <div className="col unclear">
+                <h3><span className="dot" />Unclear <span className="count">{unclear.length}</span></h3>
+                <p className="col-desc">{COLUMN_INFO.unclear}</p>
+                {unclear.length === 0 && <p className="muted col-empty">No unclear wording found.</p>}
+                {unclear.map((i, idx) => (
+                  <button
+                    type="button"
+                    className={`item ${activeQuote === i.quote ? "active" : ""}`}
+                    key={idx}
+                    onClick={() => toggleQuote(i.quote)}
+                    aria-pressed={activeQuote === i.quote}
+                  >
+                    <span className="item-text">{i.text}</span>
+                    {i.quote && <blockquote>“{i.quote}”</blockquote>}
+                    <span className="tag">{i.category}</span>
+                  </button>
+                ))}
+              </div>
+
+              <div className="col missing">
+                <h3><span className="dot" />Missing <span className="count">{result.open_decisions.length}</span></h3>
+                <p className="col-desc">{COLUMN_INFO.missing}</p>
+                {result.open_decisions.length === 0 && (
+                  <p className="muted col-empty">All key decisions are covered.</p>
+                )}
+                {result.open_decisions.map((d, idx) => (
+                  <div className="item static" key={idx}>{d}</div>
+                ))}
+              </div>
+            </section>
+
+            <section className="card">
+              <div className="card-head">
+                <h2>Editable brief</h2>
+                <span className="muted small">Unknowns stay “To be confirmed”. Edit anything.</span>
+              </div>
+              <p className="card-desc">
+                This is ready to share with your team. Change any line you want, then copy or download it.
+                Nothing is sent to the client automatically.
+              </p>
+              <EditableField label="Original request" value={summary} onChange={setSummary} />
+              <EditableField label="Confirmed requirements" value={deliverables} onChange={setDeliverables} />
+              <EditableField label="Still to be confirmed" value={openText} onChange={setOpenText} />
+              <EditableField label="Checklist (confirmed items only)" value={checklistText} onChange={setChecklistText} />
+              <EditableField label="Questions for the client (ranked)" value={questionsText} onChange={setQuestionsText} />
+              <div className="row copy-row">
+                <button className="primary" onClick={() => copy(briefText, "Full brief")}>Copy full brief</button>
+                <button onClick={() => downloadText("clearbrief-brief.txt", briefText)}>Download brief (.txt)</button>
+                <button onClick={() => copy(checklistText, "Checklist")}>Copy checklist</button>
+                <button onClick={() => copy(questionsText, "Questions")}>Copy questions</button>
+              </div>
+            </section>
+          </>
+        )}
+
+        {!result && !loading && (
+          <p className="empty muted">
+            Your results will appear here: confirmed points with their exact quotes, unclear wording,
+            missing decisions, and a brief you can edit and copy.
+          </p>
+        )}
+      </main>
+
+      {copied && <div className="toast" role="status">{copied} copied</div>}
+
+      <footer className="footer">
+        <div className="wrap">
+          <span>ClearBrief AI never sends anything to clients. You review every brief before you send it.</span>
+          <span>Built during CodeCrafters India 2026</span>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+function EditableField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+  return (
+    <div className="field">
+      <label>{label}</label>
+      <textarea
+        rows={Math.min(8, Math.max(2, value.split("\n").length))}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
+    </div>
+  );
+}
