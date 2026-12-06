@@ -21,6 +21,13 @@ const SAMPLES = [
   },
 ];
 
+/** The kinds of input a user can add. They are for the user's own organisation only. */
+const SOURCE_TYPES = ["Client message", "Email", "WhatsApp chat", "Call notes", "Team notes", "Other"];
+
+const MAX_CHARACTERS = 8000;
+
+type Source = { id: number; label: string; text: string };
+
 const STEPS = [
   {
     title: "Paste",
@@ -103,7 +110,8 @@ function Highlighted({ text, terms, quote }: { text: string; terms: string[]; qu
 }
 
 export default function App() {
-  const [input, setInput] = useState("");
+  const [sources, setSources] = useState<Source[]>([{ id: 1, label: "Client message", text: "" }]);
+  const [nextId, setNextId] = useState(2);
   const [result, setResult] = useState<ReviewResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -118,6 +126,13 @@ export default function App() {
   const [checklistText, setChecklistText] = useState("");
   const [questionsText, setQuestionsText] = useState("");
 
+  /** All the inputs joined into one text, so the same checks run on everything. */
+  const combined = useMemo(
+    () => sources.map((s) => s.text.trim()).filter(Boolean).join("\n\n"),
+    [sources]
+  );
+  const filledCount = sources.filter((s) => s.text.trim()).length;
+
   const confirmed = useMemo(() => result?.items.filter((i) => i.status === "confirmed") ?? [], [result]);
   const unclear = useMemo(() => result?.items.filter((i) => i.status === "unclear") ?? [], [result]);
   const vagueList = useMemo(() => result?.vague_terms.map((v) => v.term) ?? [], [result]);
@@ -130,15 +145,19 @@ export default function App() {
   }, [copied]);
 
   async function handleReview() {
-    if (!input.trim()) {
+    if (!combined.trim()) {
       setError("Please paste a project request first.");
+      return;
+    }
+    if (combined.length > MAX_CHARACTERS) {
+      setError(`All inputs together are ${combined.length} characters. The limit is ${MAX_CHARACTERS}. Shorten one of them.`);
       return;
     }
     setLoading(true);
     setError(null);
     setActiveQuote(null);
     try {
-      const r = await reviewRequest(input);
+      const r = await reviewRequest(combined);
       setResult(r);
       setSummary(r.original);
       setDeliverables(r.items.filter((i) => i.status === "confirmed").map((i) => `- ${i.text}`).join("\n"));
@@ -156,9 +175,25 @@ export default function App() {
   }
 
   function pickSample(index: number) {
-    setInput(SAMPLES[index].text);
+    setSources([{ id: 1, label: "Client message", text: SAMPLES[index].text }]);
+    setNextId(2);
     setActiveSample(index);
     setError(null);
+  }
+
+  function updateSource(id: number, patch: Partial<Source>) {
+    setSources((list) => list.map((s) => (s.id === id ? { ...s, ...patch } : s)));
+  }
+
+  function addSource() {
+    setSources((list) => [...list, { id: nextId, label: "Team notes", text: "" }]);
+    setNextId((n) => n + 1);
+  }
+
+  function removeSource(id: number) {
+    setSources((list) =>
+      list.length > 1 ? list.filter((s) => s.id !== id) : list.map((s) => (s.id === id ? { ...s, text: "" } : s))
+    );
   }
 
   function toggleQuote(quote: string | null) {
@@ -210,7 +245,8 @@ export default function App() {
         <div className="grid-floor" />
         <div className="orb orb-1" />
         <div className="orb orb-2" />
-        <div className="orb orb-3" />      </div>
+        <div className="orb orb-3" />
+      </div>
 
       <header className="hero" onMouseMove={tilt} onMouseLeave={untilt}>
         <div className="wrap hero-grid">
@@ -259,21 +295,50 @@ export default function App() {
         <section className="card input-card">
           <div className="card-head">
             <h2>Paste the project request</h2>
-            <span className="muted small">{input.length} / 8000 characters</span>
+            <span className="muted small">
+              {combined.length} / {MAX_CHARACTERS} characters · {filledCount} input{filledCount === 1 ? "" : "s"}
+            </span>
           </div>
           <p className="card-desc">
-            Works best with the client's own message, from email, WhatsApp or a call note. Try a sample
-            below if you want to see the result first.
+            Add as many inputs as you like: the client's email, a WhatsApp chat, your call notes, or your
+            team's own notes. ClearBrief checks all of them together, and every point must still match exact
+            words from one of them.
           </p>
-          <textarea
-            id="request"
-            rows={6}
-            value={input}
-            maxLength={8000}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder="Paste the client message here…"
-            aria-label="Project request"
-          />
+
+          {sources.map((s, i) => (
+            <div className="source" key={s.id}>
+              <div className="source-head">
+                <select
+                  aria-label={`Type of input ${i + 1}`}
+                  value={s.label}
+                  onChange={(e) => updateSource(s.id, { label: e.target.value })}
+                >
+                  {SOURCE_TYPES.map((t) => (
+                    <option key={t} value={t}>{t}</option>
+                  ))}
+                </select>
+                <button type="button" className="ghost" onClick={() => removeSource(s.id)}>
+                  {sources.length > 1 ? "Remove" : "Clear"}
+                </button>
+              </div>
+              <textarea
+                rows={i === 0 ? 6 : 4}
+                value={s.text}
+                onChange={(e) => updateSource(s.id, { text: e.target.value })}
+                placeholder={
+                  i === 0
+                    ? "Paste the client message here…"
+                    : "Paste more context here, for example a WhatsApp chat or your call notes…"
+                }
+                aria-label={`Input ${i + 1}: ${s.label}`}
+              />
+            </div>
+          ))}
+
+          <div className="row">
+            <button type="button" className="ghost" onClick={addSource}>+ Add another input</button>
+          </div>
+
           <div className="samples">
             <span className="muted small">Try a sample:</span>
             {SAMPLES.map((s, i) => (
@@ -294,7 +359,7 @@ export default function App() {
           </div>
           {loading && (
             <p className="muted small">
-              Reviewing your request. If the server has been idle, the first review can take up to about a minute on the free hosting plan.
+              Reviewing your inputs. If the server has been idle, the first review can take up to about a minute on the free hosting plan.
             </p>
           )}
           {error && <p className="error" role="alert">{error}</p>}
@@ -318,8 +383,8 @@ export default function App() {
                 <span className="muted small">Click a Confirmed or Unclear item to see its words here</span>
               </div>
               <p className="card-desc">
-                This is the exact text you pasted. The highlighted words show where each point came from,
-                and the dotted yellow words are the ones that need a clearer meaning.
+                This is the exact text from your inputs, combined. The highlighted words show where each point
+                came from, and the dotted yellow words are the ones that need a clearer meaning.
               </p>
               <p className="original">
                 <Highlighted text={result.original} terms={vagueList} quote={activeQuote} />
