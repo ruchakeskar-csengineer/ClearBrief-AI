@@ -72,3 +72,11 @@ def test_questions_ranked_deadline_first():
     missing = ["content_owner", "deadline"]
     qs = build_questions(items, missing, [])
     assert qs[0].startswith("What is the exact deadline")
+
+
+def test_greeting_is_not_turned_into_an_item():
+    from app.extractor import extract_with_rules as rules
+    items = rules("Hi! Hope you're well. We need 5 pages.")
+    texts = [i.text for i in items]
+    assert not any(t.lower().startswith(("hi", "hope")) for t in texts)
+    assert "We need 5 pages." in texts

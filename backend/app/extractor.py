@@ -56,9 +56,15 @@ def _classify(clause: str) -> Tuple[str, str]:
     return category, status
 
 
+# Greetings and pleasantries are not requirements, so they are not turned into items.
+FILLER = re.compile(r"^(hi|hello|hey|dear\b|thanks|thank you|regards|best regards|hope (you|all)|good (morning|afternoon|evening))", re.I)
+
+
 def extract_with_rules(text: str) -> List[Item]:
     items = []
     for clause in split_clauses(text):
+        if FILLER.match(clause):
+            continue
         category, status = _classify(clause)
         items.append(Item(category=category, status=status, text=clause, quote=clause))
     return items
