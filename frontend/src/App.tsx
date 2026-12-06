@@ -292,6 +292,11 @@ export default function App() {
               {loading ? "Reviewing…" : "Review request"}
             </button>
           </div>
+          {loading && (
+            <p className="muted small">
+              Reviewing your request. If the server has been idle, the first review can take up to about a minute on the free hosting plan.
+            </p>
+          )}
           {error && <p className="error" role="alert">{error}</p>}
         </section>
 
