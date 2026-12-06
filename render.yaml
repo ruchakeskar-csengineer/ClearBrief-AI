@@ -1,0 +1,19 @@
+# Render blueprint: deploys the ClearBrief AI API (backend folder).
+# Render reads this file when you choose New → Blueprint and pick this repo.
+services:
+  - type: web
+    name: clearbrief-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      # Set these in the Render dashboard, not here:
+      - key: CLEARBRIEF_ORIGINS
+        sync: false   # your Vercel frontend address, e.g. https://clearbrief-ai.vercel.app
+      - key: ANTHROPIC_API_KEY
+        sync: false   # optional; leave empty to use the rule-based mode
