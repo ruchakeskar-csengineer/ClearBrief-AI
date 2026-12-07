@@ -10,7 +10,7 @@ ClearBrief AI sorts every point in a request into three groups:
 - **Unclear**: the wording is vague, such as *modern*, *ASAP* or *user-friendly*.
 - **Missing**: an important decision is not in the request, such as a deadline or a definition of "done".
 
-It then gives you an editable brief, a checklist built only from confirmed points, and a ranked list of questions to send the client.
+It then gives you an editable brief, a checklist built only from confirmed points, and a ranked list of questions to send the client, which you can copy or email in one click.
 
 **Rule:** the product never presents a guess as a fact. If a quote can't be found word for word in the original request, the point is removed.
 
@@ -24,13 +24,26 @@ It then gives you an editable brief, a checklist built only from confirmed point
 | Backend health check | https://clearbrief-api.onrender.com/health |
 | Source code | this repository |
 
+No sign-in is needed.
+
+## What you can do
+
+- **Paste one request, or several inputs.** Add as many inputs as you like: a client email, a WhatsApp chat, call notes or your team's own notes. Each input has a type label, and ClearBrief checks them together.
+- **Upload a file** into any input. Supported types: `.txt`, `.md`, `.csv`, `.eml`, `.json`, `.pdf` and `.docx`, up to 5 MB.
+- **Paste a whole document**, up to 30,000 characters.
+- **See where each point came from.** Each Confirmed and Unclear point shows its source, such as "From: Email", and its exact quote.
+- **Try a sample.** Three named samples show a vague request, a clear request and a friendly request.
+- **Edit and copy the brief.** Copy the full brief, the checklist or the questions, or download the brief as a `.txt` file.
+- **Email the client questions** with one click. The email opens with the ranked questions already written in.
+
 ## How to use it
 
-1. Paste a client request into the box.
-2. Click **Review**.
-3. Read the three columns: Confirmed, Unclear, Missing.
-4. Edit the brief. Anything unknown stays marked **To be confirmed**.
-5. Copy the brief, the checklist or the client questions.
+1. Paste the client's message into the first box, or upload a file.
+2. Add more inputs if you have them (email, chat, call notes).
+3. Click **Review request**.
+4. Read the three columns: Confirmed, Unclear, Missing. Click an item to see its quote highlighted in the original text.
+5. Edit the brief. Anything unknown stays marked **To be confirmed**.
+6. Copy the brief, the checklist or the questions, or email the questions to the client.
 
 ## Run it on your computer
 
@@ -57,61 +70,113 @@ npm install
 npm run dev                        # opens on http://localhost:5173
 ```
 
-## How the review works
+## Architecture
 
-1. **Extract**: the server splits the request into items. The rule-based extractor is used by default. If an `ANTHROPIC_API_KEY` is set, an AI model is used instead.
-2. **Verify**: every item's quote is checked word for word against the original. Items that fail are removed.
-3. **Check**: vague words are flagged, and key decisions (deadline, scope, content owner, definition of done) are checked for.
-4. **Build**: the checklist, the client questions and the brief are generated from the confirmed and missing items.
-
-Optional AI mode:
-
-```bash
-export ANTHROPIC_API_KEY=your-key        # never commit this
-export CLEARBRIEF_MODEL=claude-haiku-5-5  # optional
 ```
+Browser (React + TypeScript, Vite)
+   │  POST /review         text (up to 30,000 characters)
+   │  POST /extract-file   one uploaded file
+   ▼
+Server (FastAPI, Python)
+   ├─ files.py       reads text from .txt, .md, .csv, .eml, .json, .pdf and .docx
+   ├─ extractor.py   splits the text into items (rules by default; optional AI model)
+   ├─ checker.py     quote check, vague words, missing decisions, checklist, questions
+   └─ models.py      the data shapes the API returns
+```
+
+The server does not keep a database. Each review runs, returns its result, and is forgotten. The browser keeps the editable brief only while the page is open.
+
+## Main technical decisions
+
+- **Rules first, AI optional.** The default extractor is rule-based, so the product works for anyone without an API key and its results are repeatable. An AI model can be switched on with an environment variable.
+- **Quote check on every item.** Any AI or rule output must match words in the original text, or the item is removed. This keeps the "never a guess presented as fact" rule true whichever extractor runs.
+- **Missing decisions are checked, not guessed.** The product looks for four things every project needs (deadline, scope, content owner, definition of done). If none is found, it lists the decision as missing.
+- **Several inputs are joined into one text.** The same checks run on all of them, so a point from an email and a point from a chat are treated the same way.
+- **One page, no sign-in.** Everything runs on one screen, so judges and users can try it without creating an account.
+
+## Libraries, services and tools
+
+| Part | What we used | Version |
+|---|---|---|
+| Backend framework | FastAPI | 0.115.6 |
+| Data checks | Pydantic | 2.10.3 |
+| Server | Uvicorn | 0.32.1 |
+| HTTP client (AI path) | httpx | 0.28.1 |
+| File uploads | python-multipart | 0.0.20 |
+| PDF reading | pypdf | 5.1.0 |
+| Word reading | python-docx | 1.1.2 |
+| Tests | pytest | 8.3.4 |
+| Frontend UI | React | 18.3.1 |
+| Language (frontend) | TypeScript | 5.6.3 |
+| Frontend build | Vite | 5.4.11 |
+| Font | Inter and Orbitron (Google Fonts, loaded by the browser) | — |
+| Browser testing | Playwright (team's own checks, not shipped in the app) | — |
+| Hosting | Vercel (frontend), Render (backend), GitHub (code) | — |
+| Optional AI model | Anthropic Claude API (only when `ANTHROPIC_API_KEY` is set) | — |
+
+**Datasets:** none. The 16 test requests in `backend/tests/test_requests.json` were written by the team for testing. They are not real client data.
+
+**AI tools used in building this project:** Claude (Anthropic) helped write and review code and documents. The hero picture was made with Google's Gemini image tool, and the team chose and placed it. Every change was reviewed and tested by the team before it was committed.
 
 ## Project layout
 
 ```
 backend/
   app/
-    main.py         the API: POST /review and GET /health
+    main.py         the API: POST /review, POST /extract-file, GET /health
     extractor.py    AI extraction (optional) and the rule-based extractor
     checker.py      quote check, vague words, missing decisions, checklist, questions
+    files.py        reads text from uploaded files
     models.py       the data shapes the API returns
   tests/
-    test_checker.py   unit tests
+    test_checker.py     unit tests for the checks
+    test_files.py       tests for file reading
     test_requests.json  16 sample client requests with expected results
-    eval_requests.py  runs the sample set and prints the results
+    eval_requests.py    runs the sample set and prints the results
 frontend/
-  src/App.tsx       the paste, review, results and editable brief screens
+  src/App.tsx         the input, review, results and editable brief screens
+  src/Character.tsx   the hero picture
+  src/api.ts          calls the backend
+  src/download.ts     saves the brief as a text file
+  src/styles.css      the neon retro design
+  public/hero-character.png   the hero picture
 docs/
   SUBMISSION_NOTES.md  Round 2 checklist and results
 ```
 
 ## Test results
 
-Run `python -m tests.eval_requests` from `backend/`. Current results on the 16-request set:
+Run from `backend/`:
 
-- Quote check: 48 of 48 extracted items passed
-- Vague-word detection: 16 of 16 requests correct
-- Missing-decision detection: 16 of 16 requests correct
+- `python -m pytest -q`: 17 tests pass (unit tests for the checks, and tests for file reading).
+- `python -m tests.eval_requests`: current results on the 16-request set:
+  - Quote check: 48 of 48 extracted items passed
+  - Vague-word detection: 16 of 16 requests correct
+  - Missing-decision detection: 16 of 16 requests correct
 
-These rules were tuned on the same 16 requests, so these numbers show the rules work on this set, not how accurate they will be on new requests.
+These rules were tuned on the same 16 requests, so these numbers show the rules work on this set, not how accurate they will be on new requests. Testing on real client requests is the next step (see the submission notes).
+
+## Privacy, security and accessibility
+
+- **Privacy:** the app does not store the requests, the uploaded files or the briefs. Text is processed in memory and returned to the browser. Do not paste private data you are not allowed to share with a third-party AI model if you turn that model on.
+- **Security:** only the frontend's own address can call the backend (set by `CLEARBRIEF_ORIGINS`). Uploads are limited to 5 MB and to the file types listed above. The API key, if used, is kept on the server and never sent to the browser.
+- **Human oversight:** the product never sends anything to a client. A person reads and approves every brief.
+- **Accessibility:** buttons and fields have labels, and every control can be used from the keyboard. Motion is turned off for people who prefer reduced motion. Buttons are at least 44 px tall for touch screens. A formal accessibility audit has not been done yet.
 
 ## Deploy
 
-- **Backend** (Render or Railway): start command `uvicorn app.main:app --host 0.0.0.0 --port $PORT`. Set `CLEARBRIEF_ORIGINS` to your frontend address.
-- **Frontend** (Vercel or Netlify): build command `npm run build`, output folder `dist`. Set `VITE_API_URL` to your backend address.
+- **Backend** (Render): start command `uvicorn app.main:app --host 0.0.0.0 --port $PORT`. Set `CLEARBRIEF_ORIGINS` to the frontend address.
+- **Frontend** (Vercel): build command `npm run build`, output folder `dist`. Set `VITE_API_URL` to the backend address.
 
-Free backends can sleep. Open the `/health` link a few minutes before judging.
+Free backends can sleep. The first review after a quiet period can take up to about a minute. Open the `/health` link a few minutes before judging.
 
 ## Known limits
 
 - The rule-based extractor works sentence by sentence. It can miss unusual wording.
-- The AI path needs a key and is not yet tested with a live key.
+- Scanned PDFs have no readable text, so the app asks the user to paste the text instead.
+- The AI path needs a key and has not yet been tested with a live key.
 - Nothing is saved. Each review lasts only for that session.
+- The test results come from requests the team wrote, not from real client requests yet.
 
 ## Team
 
@@ -121,3 +186,5 @@ Free backends can sleep. Open the `/health` link a few minutes before judging.
 | Rucha Keskar | Backend and AI Developer |
 | Minakshee Yadav | Frontend Developer |
 | Sneha Chaturvedi | Testing, Research and Deployment |
+
+Individual contributions are listed in `docs/SUBMISSION_NOTES.md`.
