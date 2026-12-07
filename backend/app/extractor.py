@@ -33,40 +33,94 @@ Request:
 """
 
 
+# Greetings and pleasantries are not requirements, so they are not turned into items.
+FILLER = re.compile(r"^(hi|hello|hey|dear\b|thanks|thank you|regards|best regards|hope (you|all)|good (morning|afternoon|evening))", re.I)
+
+
 def split_clauses(text: str) -> List[str]:
     """Split into sentences/lines. Each piece is an exact substring of the original."""
     pieces = re.split(r"(?<=[.!?])\s+|\n+", text)
     return [p.strip() for p in pieces if p and p.strip()]
 
 
-def _classify(clause: str) -> Tuple[str, str]:
-    lower = clause.lower()
+# Joins that separate two requirements in one sentence, e.g. "modern website, with product listings and 30 days".
+# \b keeps "within" from being split at "with".
+SPLIT_RE = re.compile(r",|;|\band\b|\bwith\b|\bthen\b|\bbut\b|\bplus\b", re.I)
+
+# Filler at the start of a piece, removed before the text is shown: "we need", "please build", ...
+LEAD_RE = re.compile(
+    r"^(?:(?:we|i|you|please|also|kindly)\s+)*(?:(?:need|needs|want|wants|require|requires|would like|will need)\s+(?:to\s+)?)?"
+    r"(?:(?:build|make|create|develop|design|set up|deliver)\s+)?(?:me\s+|us\s+)?(?:(?:a|an|the)\s+)?",
+    re.I,
+)
+
+
+def split_requirements(sentence: str) -> List[str]:
+    """Split one sentence into smaller requirement pieces. Every piece is an exact substring of the sentence."""
+    pieces = []
+    last = 0
+    for m in SPLIT_RE.finditer(sentence):
+        pieces.append(sentence[last:m.start()])
+        last = m.end()
+    pieces.append(sentence[last:])
+    return [p.strip(" .!?") for p in pieces if len(re.findall(r"[A-Za-z0-9]", p)) >= 2]
+
+
+def _category(text: str) -> str:
+    lower = text.lower()
     if re.search(DATE_WORDS, lower):
-        category = "date"
-    elif re.search(r"\b(must|only|budget|limit|maximum|max|mobile|browser|language|within)\b", lower):
-        category = "constraint"
-    elif re.search(r"\b(login|signup|sign up|payment|search|dashboard|feature|features|include|with|form|gallery|contact)\b", lower):
-        category = "feature"
-    elif re.search(r"\b(website|app|page|pages|screens?|logo|design|landing|build|make|create|site)\b", lower):
-        category = "deliverable"
-    else:
-        category = "other"
-    has_vague = any(re.search(r"\b" + re.escape(t) + r"\b", lower) for t in VAGUE_TERMS)
-    status = "unclear" if has_vague else "confirmed"
-    return category, status
+        return "date"
+    if re.search(r"\b(must|only|budget|limit|maximum|max|mobile|browser|language)\b", lower):
+        return "constraint"
+    if re.search(r"\b(login|signup|sign up|payment|search|dashboard|feature|features|include|form|gallery|contact|listings?|products?|cart|checkout|blog|portfolio|catalogue|catalog|booking)\b", lower):
+        return "feature"
+    if re.search(r"\b(website|app|page|pages|screens?|logo|design|landing|site|store|shop)\b", lower):
+        return "deliverable"
+    return "other"
 
 
-# Greetings and pleasantries are not requirements, so they are not turned into items.
-FILLER = re.compile(r"^(hi|hello|hey|dear\b|thanks|thank you|regards|best regards|hope (you|all)|good (morning|afternoon|evening))", re.I)
+def _clean(core: str) -> str:
+    """The requirement as it should read in the brief, without filler words or the vague word."""
+    text = core
+    for term in VAGUE_TERMS:
+        text = re.sub(r"\b" + re.escape(term) + r"\b", " ", text, flags=re.I)
+    text = LEAD_RE.sub("", text.strip())
+    text = re.sub(r"\s+", " ", text).strip(" ,.-")
+    return text[:1].upper() + text[1:] if text else ""
+
+
+def _vague_in(piece: str) -> List[str]:
+    """The vague words in a piece, as they are written in the piece (so they match the original)."""
+    found = []
+    for term in VAGUE_TERMS:
+        m = re.search(r"\b" + re.escape(term) + r"\b", piece, re.I)
+        if m:
+            found.append(m.group(0))
+    return found
 
 
 def extract_with_rules(text: str) -> List[Item]:
-    items = []
-    for clause in split_clauses(text):
-        if FILLER.match(clause):
+    """Each piece of a sentence is its own item. Vague words become separate Unclear items,
+    so the rest of the piece is still Confirmed. Each quote is copied exactly from the original."""
+    items: List[Item] = []
+    for sentence in split_clauses(text):
+        if FILLER.match(sentence):
             continue
-        category, status = _classify(clause)
-        items.append(Item(category=category, status=status, text=clause, quote=clause))
+        for piece in split_requirements(sentence):
+            if FILLER.match(piece):
+                continue
+            vague = _vague_in(piece)
+            # The clear part of the piece, without the vague words
+            core = _clean(piece)
+            if len(re.findall(r"[A-Za-z0-9]", core)) >= 2:
+                items.append(Item(category=_category(core), status="confirmed", text=core, quote=piece))
+            for word in vague:
+                items.append(Item(
+                    category="other",
+                    status="unclear",
+                    text=f"'{word.lower()}' needs a clear meaning",
+                    quote=word,
+                ))
     return items
 
 

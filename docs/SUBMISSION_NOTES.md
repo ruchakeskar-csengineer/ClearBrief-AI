@@ -27,13 +27,15 @@ Round 2 closes **Tuesday 8 Dec 2026, 10:00 AM IST**. Late submissions are not ev
 - Paste a whole document, up to 30,000 characters, with a live counter
 - Server extracts items and checks every quote word for word against the original; failing items are removed
 - Three columns: Confirmed, Unclear, Missing, with the original text and vague words highlighted
+- Each sentence is split into requirement pieces, so a vague word makes only its own item Unclear and the rest of the sentence stays Confirmed
+- Readable labels on each point (Deliverable, Feature, Deadline or date, Vague word) and a clear "Source:" label
 - Quote shown under every Confirmed and Unclear item; click an item to highlight its quote in the original
 - Each Confirmed and Unclear item shows which input it came from ("From: Email", etc.)
 - Vague-word detection (modern, ASAP, simple, quick, user-friendly and others) with a note for each
 - Missing-decision detection: deadline, scope, content owner, definition of done
 - Editable brief; unknown items stay "To be confirmed"
 - Checklist built from Confirmed items only
-- Ranked client questions
+- Ranked client questions, with each vague word asked about once
 - Copy buttons for the full brief, checklist and questions
 - Download the brief as a `.txt` file
 - "Email questions to client": opens an email with the ranked questions written in
@@ -43,13 +45,13 @@ Round 2 closes **Tuesday 8 Dec 2026, 10:00 AM IST**. Late submissions are not ev
 
 ## Test results
 Run from `backend/`:
-- `python -m pytest -q`: 17 tests pass (unit tests for the checks; tests for file reading)
-- `python -m tests.eval_requests` on the 16-request set:
-  - Quote check: 48 of 48 extracted items passed (target 100%)
-  - Vague-word detection: 16 of 16 requests correct
-  - Missing-decision detection: 16 of 16 requests correct
+- `python -m pytest -q`: 20 tests pass (unit tests for the checks; tests for file reading)
+- `python -m tests.eval_requests` on the 25-request set:
+  - Quote check: 121 of 121 extracted items passed (target 100%)
+  - Vague-word detection: 25 of 25 requests correct
+  - Missing-decision detection: 25 of 25 requests correct
 
-**Honest caveat:** the rules were tuned on these same 16 requests, so these numbers measure the test set, not real-world accuracy. Two of the expected values were corrected during testing; the reasons are recorded in the test file's history. The real test is the interview requests below.
+**Honest caveat:** the rules were tuned on these same 25 requests, so these numbers measure the test set, not real-world accuracy. Nine of the 25 requests were added after the first 16, to cover short, long, vague, incomplete, bullet-point and multi-input requests. Their expected results were written before the checks were run. Two of the first expected values were corrected during testing; the reasons are recorded in the test file's history. The real test is the interview requests below.
 
 ## User testing
 Status: **to be completed by the team.** Judges look for real feedback. Fill in:
@@ -65,7 +67,7 @@ Target: at least 5 people, and at least 10 real requests added to the test set.
 - **Input:** Round 1 planned one pasted request. Round 2 accepts several inputs (email, chat, call notes, team notes), file uploads, and whole documents up to 30,000 characters. Each point shows its source.
 - **Extraction:** Round 1 planned AI extraction as the main path. Round 2 uses a rule-based extractor by default, so the product works without an API key and its results are repeatable. The AI path is built and switches on when a key is set. It has not yet been tested with a live key.
 - **Outputs:** Round 1 planned a checklist and questions. Round 2 adds a downloadable brief, and an email link for the client questions.
-- **Testing:** Round 1 planned 15 to 20 test requests. Round 2 has a 16-request test set, an evaluation script and 17 automated tests.
+- **Testing:** Round 1 planned 15 to 20 test requests. Round 2 has a 25-request test set, an evaluation script and 20 automated tests.
 - **Hosting:** Round 1 planned a Drive-based team workflow. Round 2 is deployed on Vercel (frontend) and Render (backend), with the code on GitHub.
 - **Design:** the interface moved to a neon retro look with a hero picture and motion effects. Motion is turned off for users who prefer reduced motion.
 

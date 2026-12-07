@@ -79,4 +79,30 @@ def test_greeting_is_not_turned_into_an_item():
     items = rules("Hi! Hope you're well. We need 5 pages.")
     texts = [i.text for i in items]
     assert not any(t.lower().startswith(("hi", "hope")) for t in texts)
-    assert "We need 5 pages." in texts
+    assert "5 pages" in texts
+
+
+def test_vague_word_is_its_own_item_and_rest_stays_confirmed():
+    from app.extractor import extract_with_rules as rules
+    items = rules("Build a modern e-commerce website with product listings and complete it within 30 days.")
+    unclear = [i for i in items if i.status == "unclear"]
+    confirmed = [i.text for i in items if i.status == "confirmed"]
+    assert [i.quote for i in unclear] == ["modern"]
+    assert "E-commerce website" in confirmed
+    assert "Product listings" in confirmed
+    assert any("30 days" in t for t in confirmed)
+
+
+def test_each_piece_quote_is_verbatim():
+    from app.extractor import extract_with_rules as rules
+    text = "Build a modern e-commerce website with product listings and complete it within 30 days."
+    kept, dropped = verify_items(rules(text), text)
+    assert dropped == 0
+    assert all(quote_is_verbatim(i.quote, text) for i in kept)
+
+
+def test_vague_word_question_is_asked_once():
+    text = "Make it modern, and we need 5 pages."
+    items = [i for i in __import__("app.extractor", fromlist=["x"]).extract_with_rules(text)]
+    qs = build_questions(items, find_missing_decisions(text), find_vague_terms(text))
+    assert sum("modern" in q for q in qs) == 1

@@ -45,8 +45,8 @@ const STEPS = [
     text: "Fill the gaps in the brief. Anything still unknown stays marked “To be confirmed”, so nothing is guessed.",
   },
   {
-    title: "Send",
-    text: "Copy the brief, the checklist or the ranked client questions, or download the brief as a text file.",
+    title: "Share",
+    text: "Copy, download or email the brief, checklist or client questions. ClearBrief never sends anything for you.",
   },
 ];
 
@@ -74,6 +74,17 @@ const COLUMN_INFO = {
   unclear: "Mentioned, but too vague to build on. Each one needs a clear answer from the client.",
   missing: "Key decisions that the request does not mention at all. Ask the client about these first.",
 };
+
+const CATEGORY_LABELS: Record<string, string> = {
+  deliverable: "Deliverable",
+  feature: "Feature",
+  constraint: "Constraint",
+  date: "Deadline or date",
+  responsibility: "Responsibility",
+  other: "Point",
+};
+
+const VAGUE_LABEL_WORDS = new Set(["modern", "simple", "quick", "quickly", "asap", "user-friendly", "nice", "good", "all features"]);
 
 const escapeRe = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -228,6 +239,12 @@ export default function App() {
     if (!quote) return null;
     const q = quote.toLowerCase();
     return reviewSources.find((s) => s.text.toLowerCase().includes(q))?.label ?? null;
+  }
+
+  /** A readable label for a point, such as "Deadline" or "Vague word", instead of the internal category. */
+  function labelFor(i: { category: string; status: string; quote: string | null }): string {
+    if (i.status === "unclear" && i.quote && VAGUE_LABEL_WORDS.has(i.quote.toLowerCase())) return "Vague word";
+    return CATEGORY_LABELS[i.category] ?? "Point";
   }
 
   function toggleQuote(quote: string | null) {
@@ -467,8 +484,8 @@ export default function App() {
                   >
                     <span className="item-text">{i.text}</span>
                     {i.quote && <blockquote>“{i.quote}”</blockquote>}
-                    <span className="tag">{i.category}</span>
-                    {sourceFor(i.quote) && <span className="tag from">From: {sourceFor(i.quote)}</span>}
+                    <span className="tag">{labelFor(i)}</span>
+                    {sourceFor(i.quote) && <span className="tag from">Source: {sourceFor(i.quote)}</span>}
                   </button>
                 ))}
               </div>
@@ -487,8 +504,8 @@ export default function App() {
                   >
                     <span className="item-text">{i.text}</span>
                     {i.quote && <blockquote>“{i.quote}”</blockquote>}
-                    <span className="tag">{i.category}</span>
-                    {sourceFor(i.quote) && <span className="tag from">From: {sourceFor(i.quote)}</span>}
+                    <span className="tag">{labelFor(i)}</span>
+                    {sourceFor(i.quote) && <span className="tag from">Source: {sourceFor(i.quote)}</span>}
                   </button>
                 ))}
               </div>

@@ -93,7 +93,8 @@ def build_questions(items: List[Item], missing: List[str], vague: List[VagueTerm
     for key in sorted(missing, key=lambda k: PRIORITY.get(k, 99)):
         questions.append(DECISION_QUESTIONS[key])
     for i in items:
-        if i.status == "unclear":
+        # Vague words already have their own question below, so they are not asked twice.
+        if i.status == "unclear" and normalise(i.quote or "") not in VAGUE_TERMS:
             questions.append(f"Please clarify: \"{i.text}\"")
     for v in vague:
         questions.append(v.note)

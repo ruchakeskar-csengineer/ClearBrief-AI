@@ -143,5 +143,97 @@
     "text": "Hi! Hope you're well. Need a 2-page brochure site by 25 Jan 2027. We send the photos. Done when approved.",
     "vague": [],
     "missing": []
+  },
+  {
+    "id": 17,
+    "text": "E-commerce site, 30 days.",
+    "vague": [],
+    "missing": [
+      "scope",
+      "content_owner",
+      "definition_of_done"
+    ]
+  },
+  {
+    "id": 18,
+    "text": "Build a modern e-commerce website with product listings and complete it within 30 days.",
+    "vague": [
+      "modern"
+    ],
+    "missing": [
+      "scope",
+      "content_owner"
+    ]
+  },
+  {
+    "id": 19,
+    "text": "Hello team, thanks for taking this on. We run a bakery in Pune and want a website to take online orders. It should have a menu page, an about page and a contact form. We will send the photos and the menu text by 10 January 2027. The site must work well on phones. Finished when we approve it. Budget is limited.",
+    "vague": [],
+    "missing": [
+      "scope"
+    ]
+  },
+  {
+    "id": 20,
+    "text": "Need a logo.",
+    "vague": [],
+    "missing": [
+      "deadline",
+      "scope",
+      "content_owner",
+      "definition_of_done"
+    ]
+  },
+  {
+    "id": 21,
+    "text": "Make it simple, nice and quick. Good design please.",
+    "vague": [
+      "simple",
+      "nice",
+      "quick",
+      "good"
+    ],
+    "missing": [
+      "deadline",
+      "scope",
+      "content_owner",
+      "definition_of_done"
+    ]
+  },
+  {
+    "id": 22,
+    "text": "- Landing page\n- Contact form\n- Deliver by 5 March 2027\n- We provide the copy\n- Finished when approved",
+    "vague": [],
+    "missing": [
+      "scope"
+    ]
+  },
+  {
+    "id": 23,
+    "text": "Hi Rucha, can you do the website asap?\n\nClient (WhatsApp): We need 4 pages. We will send the text by Friday. Accepted when the client signs off.",
+    "vague": [
+      "asap"
+    ],
+    "missing": []
+  },
+  {
+    "id": 24,
+    "text": "We need a 3-page site — it must be simple.",
+    "vague": [
+      "simple"
+    ],
+    "missing": [
+      "deadline",
+      "content_owner",
+      "definition_of_done"
+    ]
+  },
+  {
+    "id": 25,
+    "text": "Rebuild our old website. The client will provide all images. Deadline 31 March 2027. Done when approved.",
+    "vague": [],
+    "missing": [
+      "scope"
+    ]
   }
 ]

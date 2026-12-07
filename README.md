@@ -70,6 +70,15 @@ npm install
 npm run dev                        # opens on http://localhost:5173
 ```
 
+## How the review works
+
+1. **Extract**: the server splits the request into sentences, then into smaller requirement pieces at commas, "and", "with" and "then". Each piece becomes a Confirmed item. Each vague word in a piece becomes a separate Unclear item, so the rest of the piece stays Confirmed. The rule-based extractor is used by default. If an `ANTHROPIC_API_KEY` is set, an AI model is used instead, and its items go through the same quote check.
+2. **Verify**: every item's quote is checked word for word against the original. Items that fail are removed.
+3. **Check**: vague words are flagged, and key decisions (deadline, scope, content owner, definition of done) are checked for.
+4. **Build**: the checklist, the client questions and the brief are generated from the confirmed and missing items. Each vague word is asked about once.
+
+Example: "Build a modern e-commerce website with product listings and complete it within 30 days." gives 3 Confirmed items (the e-commerce website, product listings, the 30-day timeline), 1 Unclear item (*modern*), and 2 Missing decisions (scope and content owner).
+
 ## Architecture
 
 ```
@@ -114,7 +123,7 @@ The server does not keep a database. Each review runs, returns its result, and i
 | Hosting | Vercel (frontend), Render (backend), GitHub (code) | — |
 | Optional AI model | Anthropic Claude API (only when `ANTHROPIC_API_KEY` is set) | — |
 
-**Datasets:** none. The 16 test requests in `backend/tests/test_requests.json` were written by the team for testing. They are not real client data.
+**Datasets:** none. The 25 test requests in `backend/tests/test_requests.json` were written by the team, with AI help, for testing. They are not real client data.
 
 **AI tools used in building this project:** Claude (Anthropic) helped write and review code and documents. The hero picture was made with Google's Gemini image tool, and the team chose and placed it. Every change was reviewed and tested by the team before it was committed.
 
@@ -131,7 +140,7 @@ backend/
   tests/
     test_checker.py     unit tests for the checks
     test_files.py       tests for file reading
-    test_requests.json  16 sample client requests with expected results
+    test_requests.json  25 sample client requests with expected results
     eval_requests.py    runs the sample set and prints the results
 frontend/
   src/App.tsx         the input, review, results and editable brief screens
@@ -148,13 +157,13 @@ docs/
 
 Run from `backend/`:
 
-- `python -m pytest -q`: 17 tests pass (unit tests for the checks, and tests for file reading).
-- `python -m tests.eval_requests`: current results on the 16-request set:
-  - Quote check: 48 of 48 extracted items passed
-  - Vague-word detection: 16 of 16 requests correct
-  - Missing-decision detection: 16 of 16 requests correct
+- `python -m pytest -q`: 20 tests pass (unit tests for the checks and file reading).
+- `python -m tests.eval_requests`: current results on the 25-request set:
+  - Quote check: 121 of 121 extracted items passed
+  - Vague-word detection: 25 of 25 requests correct
+  - Missing-decision detection: 25 of 25 requests correct
 
-These rules were tuned on the same 16 requests, so these numbers show the rules work on this set, not how accurate they will be on new requests. Testing on real client requests is the next step (see the submission notes).
+These rules were tuned on the same 25 requests, so these numbers show the rules work on this set, not how accurate they will be on new requests. Testing on real client requests is the next step (see the submission notes).
 
 ## Privacy, security and accessibility
 
