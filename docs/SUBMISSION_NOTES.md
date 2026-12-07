@@ -1,6 +1,14 @@
 # Round 2 submission checklist (team purnashishhacks1608)
 
-Round 2 closes **Tuesday 8 Dec 2026, 10:00 AM IST**. Late submissions are not evaluated.
+Round 2 closes **Wednesday 9 Dec 2026, 10:00 AM IST** (extended by 24 hours). Late submissions are not evaluated.
+
+## Where to submit (both are mandatory)
+- [ ] Lufolio Round 2 event page: https://lufolio.in/e/codecrafters-india-2026-national-hackathon
+- [ ] Round 2 Google Form: https://forms.gle/2hFyNPk3v1SWsS3w9
+
+Only the team leader submits for the team. Lufolio also completes registration automatically, so enter exactly the same details used in Round 1. No separate Round 1 submission is needed.
+
+Trust event information only from the official sources: support@wecodecoders.in, https://wecodecoders.in, the official WhatsApp channel, and the official Lufolio event page. Unstop, Devfolio and Luma are no longer official for this event.
 
 ## Required items (only the team leader submits the project; each member also files their own entry)
 - [x] Working project link: https://clear-brief-ai.vercel.app/ (no sign-in needed)
