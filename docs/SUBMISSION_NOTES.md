@@ -89,7 +89,7 @@ Each member must confirm their own line before submitting. Judges may ask any me
 
 - **Rucha Keskar, Backend and AI Developer:** the review API (`POST /review`, `GET /health`), the rule-based extractor, the quote check, vague-word and missing-decision checks, the checklist and questions, the AI extraction path, the file-reading endpoint (`POST /extract-file`), the test set and automated tests, the evaluation script, and the GitHub repository set-up.
 - **Purnashish Atroliya, Team Leader and Project Coordinator:** [to be confirmed by Purnashish: plan, coordination, the Round 1 and Round 2 PDF, and the submission]
-- **Minakshee Yadav, Frontend Developer:** [to be confirmed by Minakshee: the screens, the layout and any parts of the frontend she built or tested]
+- **Minakshee Yadav, Frontend Developer (in her own words):** Tested the deployed website on mobile and laptop devices; tested all three sample requests and an additional custom request; verified file upload for TXT, MD, DOCX and PDF; tested the Download Brief and Email Questions to Client features; reviewed the frontend UI/UX, readability and overall user experience; checked mobile responsiveness and keyboard accessibility; identified bugs and usability issues and documented suggestions for the frontend design and functionality; captured screenshots and documented testing observations for the project documentation.
 - **Sneha Chaturvedi, Testing, Research and Deployment:** [to be confirmed by Sneha: the user interviews, the test requests, and the deployment checks]
 
 Do not submit a contribution line that a member has not confirmed.
