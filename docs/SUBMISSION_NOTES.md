@@ -1,4 +1,4 @@
-# Round 2 submission checklist (team purnashishhacks1608)
+# Round 2 submission checklist
 
 Round 2 closes **Wednesday 9 Dec 2026, 10:00 AM IST** (extended by 24 hours). Late submissions are not evaluated.
 
@@ -10,22 +10,23 @@ Only the team leader submits for the team. Lufolio also completes registration a
 
 Trust event information only from the official sources: support@wecodecoders.in, https://wecodecoders.in, the official WhatsApp channel, and the official Lufolio event page. Unstop, Devfolio and Luma are no longer official for this event.
 
-## Required items (only the team leader submits the project; each member also files their own entry)
+## Required items (the team leader submits the project; each member also files their own entry)
 - [x] Working project link: https://clear-brief-ai.vercel.app/ (no sign-in needed)
 - [x] Source-code repository link: https://github.com/ruchakeskar-csengineer/ClearBrief-AI (public)
-- [ ] Updated project PDF (uploaded to Drive, "Anyone with the link: Viewer") — use the sections below
+- [ ] Updated project PDF (uploaded to Drive, "Anyone with the link: Viewer")
 - [x] List of completed features (see "Completed features")
-- [x] Technology and implementation details (see README: "Architecture", "Main technical decisions", "Libraries, services and tools")
+- [x] Technology and implementation details (see the README: "Architecture", "Main technical decisions", "Libraries, services and tools")
 - [x] Explanation of changes made to the Round 1 plan (see below)
 - [x] Three major Round 3 improvements (see below)
-- [x] AI, library, service and dataset disclosure (see README: "Libraries, services and tools")
-- [ ] Evidence of user testing (see "User testing" — the team must add the interview results)
-- [ ] Each member's contribution (see "Team contributions" — each member must confirm their own line)
+- [x] AI, library, service and dataset disclosure (see the README: "Libraries, services and tools")
+- [ ] Evidence of user testing (see "User testing"; the team adds the results)
+- [ ] Each member's contribution (see "Team contributions"; each member confirms their own line)
 
 ## Test before submitting
-- [ ] Open the frontend link in an incognito window. Click "Try a sample", then "Review request".
+- [ ] Open the frontend link in an incognito window. Click a sample, then "Review request".
 - [ ] Upload a `.docx` or `.pdf` file into an input and check that its text appears.
-- [ ] Open the backend /health link. It should say "ok". Open it a few minutes before judging.
+- [ ] Open the backend `/health` link. It should say "ok". Open it a few minutes before judging.
+- [ ] Leave a review on the site, then check it reached the server (see the README, "Reading the reviews").
 - [ ] Check that every link works without signing in.
 - [ ] Run `python -m pytest -q` and `python -m tests.eval_requests` in `backend/`. Paste the output into the PDF.
 
@@ -33,13 +34,13 @@ Trust event information only from the official sources: support@wecodecoders.in,
 - Paste one request, or add several inputs (client email, WhatsApp chat, call notes, team notes)
 - Upload a file into any input: `.txt`, `.md`, `.csv`, `.eml`, `.json`, `.pdf`, `.docx` (up to 5 MB)
 - Paste a whole document, up to 30,000 characters, with a live counter
-- Server extracts items and checks every quote word for word against the original; failing items are removed
+- The server extracts items and checks every quote word for word against the original; failing items are removed
 - Three columns: Confirmed, Unclear, Missing, with the original text and vague words highlighted
 - Each sentence is split into requirement pieces, so a vague word makes only its own item Unclear and the rest of the sentence stays Confirmed
 - Readable labels on each point (Deliverable, Feature, Deadline or date, Vague word) and a clear "Source:" label
 - Quote shown under every Confirmed and Unclear item; click an item to highlight its quote in the original
-- Each Confirmed and Unclear item shows which input it came from ("From: Email", etc.)
-- Vague-word detection (modern, ASAP, simple, quick, user-friendly and others) with a note for each
+- Each Confirmed and Unclear item shows which input it came from ("Source: Email", etc.)
+- Vague-word detection (modern, ASAP, simple, quick, user-friendly and others), with a note for each
 - Missing-decision detection: deadline, scope, content owner, definition of done
 - Editable brief; unknown items stay "To be confirmed"
 - Checklist built from Confirmed items only
@@ -48,24 +49,27 @@ Trust event information only from the official sources: support@wecodecoders.in,
 - Download the brief as a `.txt` file
 - "Email questions to client": opens an email with the ranked questions written in
 - Three named samples to try
-- Works on phone and laptop widths (checked in a headless browser at 390px and 1280px: no horizontal scrolling, no app console errors)
+- Three themes: Neon retro (default), Dreamy pastel and Cottagecore, chosen from a bar at the top and remembered on the device
+- Review form at the bottom of the page: a 1–5 rating, role, and comments. Reviews are saved on the server
+- Works on phone and laptop widths (checked in a headless browser at 390 px and 1280 px: no horizontal scrolling, no app console errors)
 - Optional AI extraction (Claude API, JSON only, quote check, one retry), used only when `ANTHROPIC_API_KEY` is set
 
 ## Test results
 Run from `backend/`:
-- `python -m pytest -q`: 20 tests pass (unit tests for the checks; tests for file reading)
+- `python -m pytest -q`: **31 tests pass** (unit tests for the checks, file reading, API routes and saving reviews)
 - `python -m tests.eval_requests` on the 25-request set:
   - Quote check: 121 of 121 extracted items passed (target 100%)
   - Vague-word detection: 25 of 25 requests correct
   - Missing-decision detection: 25 of 25 requests correct
 
-**Honest caveat:** the rules were tuned on these same 25 requests, so these numbers measure the test set, not real-world accuracy. Nine of the 25 requests were added after the first 16, to cover short, long, vague, incomplete, bullet-point and multi-input requests. Their expected results were written before the checks were run. Two of the first expected values were corrected during testing; the reasons are recorded in the test file's history. The real test is the interview requests below.
+**Honest caveat:** the rules were tuned on these same 25 requests, so these numbers measure the test set, not real-world accuracy. Nine of the 25 requests were added after the first 16, to cover short, long, vague, incomplete, bullet-point and multi-input requests. Their expected results were written before the checks were run. Two of the first expected values were corrected during testing; the reasons are recorded in the test file's history. Real client requests from user testing are the real test (see below).
 
 ## User testing
-Status: **to be completed by the team.** Judges look for real feedback. Fill in:
+Status: **to be completed by the team.** Fill in:
 - Number of people who tried the app, and their role (for example, freelancers, students, small-team leads)
 - How they tried it (their own client message, or a sample)
 - Their main feedback, in their words, and what the team changed because of it
+- The reviews from the review form (see the README, "Reading the reviews")
 - Any real client requests the team collects. Add them to `backend/tests/test_requests.json`, run `python -m tests.eval_requests`, and report the new results here.
 
 Target: at least 5 people, and at least 10 real requests added to the test set.
@@ -75,19 +79,19 @@ Target: at least 5 people, and at least 10 real requests added to the test set.
 - **Input:** Round 1 planned one pasted request. Round 2 accepts several inputs (email, chat, call notes, team notes), file uploads, and whole documents up to 30,000 characters. Each point shows its source.
 - **Extraction:** Round 1 planned AI extraction as the main path. Round 2 uses a rule-based extractor by default, so the product works without an API key and its results are repeatable. The AI path is built and switches on when a key is set. It has not yet been tested with a live key.
 - **Outputs:** Round 1 planned a checklist and questions. Round 2 adds a downloadable brief, and an email link for the client questions.
-- **Testing:** Round 1 planned 15 to 20 test requests. Round 2 has a 25-request test set, an evaluation script and 20 automated tests.
+- **Testing:** Round 1 planned 15 to 20 test requests. Round 2 has a 25-request test set, an evaluation script and 31 automated tests.
 - **Hosting:** Round 1 planned a Drive-based team workflow. Round 2 is deployed on Vercel (frontend) and Render (backend), with the code on GitHub.
-- **Design:** the interface moved to a neon retro look with a hero picture and motion effects. Motion is turned off for users who prefer reduced motion.
+- **Design:** the interface has a neon retro look by default, with two alternative themes, a hero picture and motion effects. Motion is turned off for users who prefer reduced motion.
 
 ## Three Round 3 improvements
-1. **Verify the AI path end to end and measure accuracy on a larger set.** Run the AI extractor with a live key on at least 50 requests, including the interview requests, and report quote-check accuracy against the rule-based extractor.
+1. **Verify the AI path end to end and measure accuracy on a larger set.** Run the AI extractor with a live key on at least 50 requests, including the user-testing requests, and report quote-check accuracy against the rule-based extractor.
 2. **Save and reopen briefs, with consent and a delete option.** Users can keep a brief and come back to it, and remove it at any time. The app will ask before saving anything.
 3. **Export the brief as PDF or Word, and add a shareable client link.** The client can open a link, answer the questions, and send the answers back to the team.
 
 ## Team contributions
 Each member must confirm their own line before submitting. Judges may ask any member to explain or demonstrate their part.
 
-- **Rucha Keskar, Backend and AI Developer:** the review API (`POST /review`, `GET /health`), the rule-based extractor, the quote check, vague-word and missing-decision checks, the checklist and questions, the AI extraction path, the file-reading endpoint (`POST /extract-file`), the test set and automated tests, the evaluation script, and the GitHub repository set-up.
+- **Rucha Keskar, Backend and AI Developer:** the review API (`POST /review`, `GET /health`, `GET /`), the rule-based extractor, the quote check, vague-word and missing-decision checks, the checklist and questions, the AI extraction path, the file-reading endpoint (`POST /extract-file`), the review form and its saving endpoints (`POST /feedback`, `GET /feedback`), the theme picker, the speed changes, the test set and automated tests, the evaluation script, and the GitHub repository set-up. [To be confirmed by Rucha.]
 - **Purnashish Atroliya, Team Leader and Project Coordinator:** [to be confirmed by Purnashish: plan, coordination, the Round 1 and Round 2 PDF, and the submission]
 - **Minakshee Yadav, Frontend Developer (in her own words):** Tested the deployed website on mobile and laptop devices; tested all three sample requests and an additional custom request; verified file upload for TXT, MD, DOCX and PDF; tested the Download Brief and Email Questions to Client features; reviewed the frontend UI/UX, readability and overall user experience; checked mobile responsiveness and keyboard accessibility; identified bugs and usability issues and documented suggestions for the frontend design and functionality; captured screenshots and documented testing observations for the project documentation.
 

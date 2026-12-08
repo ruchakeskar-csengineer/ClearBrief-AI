@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from .checker import (build_checklist, build_questions, find_missing_decisions,
                       find_vague_terms, verify_items, DECISION_QUESTIONS)
 from .extractor import extract_with_llm, extract_with_rules
-from .files import FileError, extract_text
+from .files import MAX_FILE_BYTES, FileError, extract_text
 from .models import FeedbackIn, ReviewRequest, ReviewResponse
 
 app = FastAPI(title="ClearBrief AI API", version="0.2.0")
@@ -42,7 +42,8 @@ def health():
 @app.post("/extract-file")
 async def extract_file(file: UploadFile = File(...)):
     """Reads the text out of an uploaded file, so it can be reviewed like pasted text."""
-    data = await file.read()
+    # Read at most one byte over the limit, so a huge upload never fills the server's memory.
+    data = await file.read(MAX_FILE_BYTES + 1)
     try:
         text = extract_text(file.filename or "", data)
     except FileError as exc:

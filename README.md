@@ -2,17 +2,17 @@
 
 **Paste a vague project request. Get a checked, editable brief.**
 
-Freelancers, students and small teams often get requests like *"Make me a modern website, ASAP, with all features."* Nobody knows what "modern" means, what features are needed, or when it's due, so work starts on a guess.
+Freelancers, students and small teams often get requests like *"Make me a modern website, ASAP, with all features."* Nobody knows what "modern" means, what features are needed, or when it is due, so work starts on a guess.
 
 ClearBrief AI sorts every point in a request into three groups:
 
-- **Confirmed**: the request clearly says it. Each one shows the exact words it came from.
-- **Unclear**: the wording is vague, such as *modern*, *ASAP* or *user-friendly*.
-- **Missing**: an important decision is not in the request, such as a deadline or a definition of "done".
+- **Confirmed:** the request clearly says it. Each point shows the exact words it came from.
+- **Unclear:** the wording is vague, such as *modern*, *ASAP* or *user-friendly*.
+- **Missing:** an important decision is not in the request, such as a deadline or a definition of "done".
 
-It then gives you an editable brief, a checklist built only from confirmed points, and a ranked list of questions to send the client, which you can copy or email in one click.
+It then gives you an editable brief, a checklist built only from confirmed points, and a ranked list of questions for the client. You can copy them, download them, or email them in one click.
 
-**Rule:** the product never presents a guess as a fact. If a quote can't be found word for word in the original request, the point is removed.
+**Rule:** the product never presents a guess as a fact. If a quote cannot be found word for word in the original request, the point is removed.
 
 ---
 
@@ -21,20 +21,23 @@ It then gives you an editable brief, a checklist built only from confirmed point
 | What | Link |
 |---|---|
 | Live app | https://clear-brief-ai.vercel.app/ |
+| Source code | https://github.com/ruchakeskar-csengineer/ClearBrief-AI |
+| Backend status page | https://clearbrief-api.onrender.com/ |
 | Backend health check | https://clearbrief-api.onrender.com/health |
-| Source code | this repository |
 
 No sign-in is needed.
 
 ## What you can do
 
-- **Paste one request, or several inputs.** Add as many inputs as you like: a client email, a WhatsApp chat, call notes or your team's own notes. Each input has a type label, and ClearBrief checks them together.
+- **Paste one request, or several inputs.** Add as many inputs as you like: a client email, a WhatsApp chat, call notes or your team's notes. Each input has a type label, and ClearBrief checks them together.
 - **Upload a file** into any input. Supported types: `.txt`, `.md`, `.csv`, `.eml`, `.json`, `.pdf` and `.docx`, up to 5 MB.
 - **Paste a whole document**, up to 30,000 characters.
-- **See where each point came from.** Each Confirmed and Unclear point shows its source, such as "From: Email", and its exact quote.
+- **See where each point came from.** Each Confirmed and Unclear point shows its source, such as "Source: Email", and its exact quote.
 - **Try a sample.** Three named samples show a vague request, a clear request and a friendly request.
 - **Edit and copy the brief.** Copy the full brief, the checklist or the questions, or download the brief as a `.txt` file.
 - **Email the client questions** with one click. The email opens with the ranked questions already written in.
+- **Pick a look.** Three themes: Neon retro (the default), Dreamy pastel and Cottagecore. The choice is remembered on your device.
+- **Leave a review.** A short form at the bottom of the page: a 1–5 rating, your role, and what worked, what confused you, and ideas.
 
 ## How to use it
 
@@ -56,11 +59,11 @@ cd backend
 python3 -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python -m pytest -q                # runs the tests
+python -m pytest -q                # runs the 31 tests
 uvicorn app.main:app --reload --port 8000
 ```
 
-Open http://localhost:8000/docs to try the API.
+Open http://localhost:8000/docs to try the API. For the local website to be allowed to call it, start the backend with `CLEARBRIEF_ORIGINS=http://localhost:5173`.
 
 **Frontend (the website)**
 
@@ -72,10 +75,10 @@ npm run dev                        # opens on http://localhost:5173
 
 ## How the review works
 
-1. **Extract**: the server splits the request into sentences, then into smaller requirement pieces at commas, "and", "with" and "then". Each piece becomes a Confirmed item. Each vague word in a piece becomes a separate Unclear item, so the rest of the piece stays Confirmed. The rule-based extractor is used by default. If an `ANTHROPIC_API_KEY` is set, an AI model is used instead, and its items go through the same quote check.
-2. **Verify**: every item's quote is checked word for word against the original. Items that fail are removed.
-3. **Check**: vague words are flagged, and key decisions (deadline, scope, content owner, definition of done) are checked for.
-4. **Build**: the checklist, the client questions and the brief are generated from the confirmed and missing items. Each vague word is asked about once.
+1. **Extract:** the server splits the request into sentences, then into requirement pieces at commas, "and", "with", "then", "but" and "plus". Each piece becomes a Confirmed item. Each vague word becomes its own Unclear item, so the rest of the piece stays Confirmed. The rule-based extractor is used by default. If `ANTHROPIC_API_KEY` is set, an AI model is used instead, and its items go through the same quote check.
+2. **Verify:** every item's quote is checked word for word against the original. Items that fail are removed and counted.
+3. **Check:** vague words are flagged, and four key decisions (deadline, scope, content owner, definition of done) are looked for.
+4. **Build:** the checklist, the client questions and the brief are generated from the confirmed and missing items. Each vague word is asked about once.
 
 Example: "Build a modern e-commerce website with product listings and complete it within 30 days." gives 3 Confirmed items (the e-commerce website, product listings, the 30-day timeline), 1 Unclear item (*modern*), and 2 Missing decisions (scope and content owner).
 
@@ -84,24 +87,28 @@ Example: "Build a modern e-commerce website with product listings and complete i
 ```
 Browser (React + TypeScript, Vite)
    │  POST /review         text (up to 30,000 characters)
-   │  POST /extract-file   one uploaded file
+   │  POST /extract-file   one uploaded file (up to 5 MB)
+   │  POST /feedback       one review from the review form
+   │  GET  /health         wakes and checks the server
    ▼
 Server (FastAPI, Python)
    ├─ files.py       reads text from .txt, .md, .csv, .eml, .json, .pdf and .docx
    ├─ extractor.py   splits the text into items (rules by default; optional AI model)
    ├─ checker.py     quote check, vague words, missing decisions, checklist, questions
-   └─ models.py      the data shapes the API returns
+   ├─ models.py      the data shapes the API returns
+   └─ main.py        the routes, and saving reviews to a file
 ```
 
-The server does not keep a database. Each review runs, returns its result, and is forgotten. The browser keeps the editable brief only while the page is open.
+The review and the brief are not stored. Each review runs, returns its result, and is forgotten. The browser keeps the editable brief only while the page is open. The only stored data is the reviews from the review form (see Privacy below).
 
 ## Main technical decisions
 
 - **Rules first, AI optional.** The default extractor is rule-based, so the product works for anyone without an API key and its results are repeatable. An AI model can be switched on with an environment variable.
 - **Quote check on every item.** Any AI or rule output must match words in the original text, or the item is removed. This keeps the "never a guess presented as fact" rule true whichever extractor runs.
-- **Missing decisions are checked, not guessed.** The product looks for four things every project needs (deadline, scope, content owner, definition of done). If none is found, it lists the decision as missing.
+- **Missing decisions are checked, not guessed.** The product looks for four things every project needs. If none is found, it lists the decision as missing.
 - **Several inputs are joined into one text.** The same checks run on all of them, so a point from an email and a point from a chat are treated the same way.
-- **One page, no sign-in.** Everything runs on one screen, so judges and users can try it without creating an account.
+- **One page, no sign-in.** Everything runs on one screen, so anyone can try it without creating an account.
+- **Speed.** The hero picture is a 65 KB WebP. The page warms up the free backend as soon as it opens, and uploads are read only up to the 5 MB limit.
 
 ## Libraries, services and tools
 
@@ -118,21 +125,40 @@ The server does not keep a database. Each review runs, returns its result, and i
 | Frontend UI | React | 18.3.1 |
 | Language (frontend) | TypeScript | 5.6.3 |
 | Frontend build | Vite | 5.4.11 |
-| Font | Inter and Orbitron (Google Fonts, loaded by the browser) | — |
-| Browser testing | Playwright (team's own checks, not shipped in the app) | — |
+| Fonts | Orbitron, Inter, Cormorant Garamond, Lora and Quicksand (Google Fonts, loaded by the browser) | — |
+| Browser testing | Playwright (team checks, not shipped in the app) | — |
 | Hosting | Vercel (frontend), Render (backend), GitHub (code) | — |
 | Optional AI model | Anthropic Claude API (only when `ANTHROPIC_API_KEY` is set) | — |
 
 **Datasets:** none. The 25 test requests in `backend/tests/test_requests.json` were written by the team, with AI help, for testing. They are not real client data.
 
-**AI tools used in building this project:** Claude (Anthropic) helped write and review code and documents. The hero picture was made with Google's Gemini image tool, and the team chose and placed it. Every change was reviewed and tested by the team before it was committed.
+**AI tools used in building this project:** Claude (Anthropic) helped write and review code and documents. The hero picture was made with an AI image tool, and the team chose and placed it. Every change was reviewed and tested by the team before it was committed.
+
+## Configuration
+
+**Backend (Render)**
+
+| Variable | Purpose | Needed? |
+|---|---|---|
+| `CLEARBRIEF_ORIGINS` | The frontend address allowed to call the API, such as `https://clear-brief-ai.vercel.app` | Yes, in production |
+| `FEEDBACK_TOKEN` | A secret word that lets you read the reviews with `GET /feedback` | Yes, to read reviews |
+| `CLEARBRIEF_FEEDBACK_FILE` | Where reviews are saved (default `data/feedback.jsonl`) | No |
+| `CLEARBRIEF_FRONTEND_URL` | Shown on the status page at `/` | No |
+| `ANTHROPIC_API_KEY` | Turns on the AI extractor | No (rules are the default) |
+| `CLEARBRIEF_MODEL` | The AI model name (default `claude-haiku-5-5`) | No |
+
+**Frontend (Vercel)**
+
+| Variable | Purpose |
+|---|---|
+| `VITE_API_URL` | The backend address, such as `https://clearbrief-api.onrender.com` |
 
 ## Project layout
 
 ```
 backend/
   app/
-    main.py         the API: POST /review, POST /extract-file, GET /health
+    main.py         the routes: /, /health, /review, /extract-file, /feedback
     extractor.py    AI extraction (optional) and the rule-based extractor
     checker.py      quote check, vague words, missing decisions, checklist, questions
     files.py        reads text from uploaded files
@@ -140,52 +166,65 @@ backend/
   tests/
     test_checker.py     unit tests for the checks
     test_files.py       tests for file reading
+    test_api.py         tests for the API routes
+    test_feedback.py    tests for saving and reading reviews
     test_requests.json  25 sample client requests with expected results
     eval_requests.py    runs the sample set and prints the results
 frontend/
-  src/App.tsx         the input, review, results and editable brief screens
-  src/Character.tsx   the hero picture
-  src/api.ts          calls the backend
-  src/download.ts     saves the brief as a text file
-  src/styles.css      the neon retro design
-  public/hero-character.png   the hero picture
+  src/App.tsx           the input, results, editable brief, themes and review form
+  src/Character.tsx     the hero picture
+  src/api.ts            calls the backend
+  src/download.ts       saves the brief as a text file
+  src/styles.css        the three themes and the layout
+  public/hero-character.webp   the hero picture
 docs/
-  SUBMISSION_NOTES.md  Round 2 checklist and results
+  SUBMISSION_NOTES.md   Round 2 checklist, results and team contributions
 ```
 
 ## Test results
 
 Run from `backend/`:
 
-- `python -m pytest -q`: 20 tests pass (unit tests for the checks and file reading).
-- `python -m tests.eval_requests`: current results on the 25-request set:
+- `python -m pytest -q`: **31 tests pass**. They cover the checks, file reading, the review and upload routes, and saving reviews.
+- `python -m tests.eval_requests`: results on the 25-request set:
   - Quote check: 121 of 121 extracted items passed
   - Vague-word detection: 25 of 25 requests correct
   - Missing-decision detection: 25 of 25 requests correct
 
-These rules were tuned on the same 25 requests, so these numbers show the rules work on this set, not how accurate they will be on new requests. Testing on real client requests is the next step (see the submission notes).
+The rules were tuned on these same 25 requests, so the numbers show the rules work on this set. They do not measure accuracy on new requests. Testing with real client requests is the next step.
+
+Browser checks (headless Chromium, run by the team): the main flows were checked at 390 px and 1280 px wide. The sample review, file upload and review form all worked, with no horizontal scrolling and no console errors.
 
 ## Privacy, security and accessibility
 
-- **Privacy:** the app does not store the requests, the uploaded files or the briefs. Text is processed in memory and returned to the browser. Do not paste private data you are not allowed to share with a third-party AI model if you turn that model on.
-- **Security:** only the frontend's own address can call the backend (set by `CLEARBRIEF_ORIGINS`). Uploads are limited to 5 MB and to the file types listed above. The API key, if used, is kept on the server and never sent to the browser.
+- **Privacy:** client requests, uploaded files and briefs are not stored. They are processed in memory and returned to the browser. **Reviews from the review form are stored** on the server, in a file, with the name, role, rating and comments you type. Do not paste private or confidential information into the review form. If you turn on the AI model, the text you review is sent to that third-party model; do not paste data you are not allowed to share.
+- **Security:** only the frontend's address can call the API (set by `CLEARBRIEF_ORIGINS`). Uploads are limited to 5 MB and to the file types above. Reading the reviews needs the `FEEDBACK_TOKEN` secret. The API key, if used, is kept on the server and never sent to the browser.
 - **Human oversight:** the product never sends anything to a client. A person reads and approves every brief.
 - **Accessibility:** buttons and fields have labels, and every control can be used from the keyboard. Motion is turned off for people who prefer reduced motion. Buttons are at least 44 px tall for touch screens. A formal accessibility audit has not been done yet.
 
 ## Deploy
 
-- **Backend** (Render): start command `uvicorn app.main:app --host 0.0.0.0 --port $PORT`. Set `CLEARBRIEF_ORIGINS` to the frontend address.
-- **Frontend** (Vercel): build command `npm run build`, output folder `dist`. Set `VITE_API_URL` to the backend address.
+- **Backend (Render):** start command `uvicorn app.main:app --host 0.0.0.0 --port $PORT`, health check path `/health`. Set `CLEARBRIEF_ORIGINS` and `FEEDBACK_TOKEN` (see Configuration). `render.yaml` holds the blueprint.
+- **Frontend (Vercel):** build command `npm run build`, output folder `dist`. Set `VITE_API_URL` to the backend address.
 
-Free backends can sleep. The first review after a quiet period can take up to about a minute. Open the `/health` link a few minutes before judging.
+Free backends sleep when idle. The page now wakes the server on load, but the first review after a quiet period can still take up to about a minute. Open the `/health` link a few minutes before judging.
+
+**Reading the reviews:**
+
+```bash
+curl -H "x-feedback-token: YOUR_FEEDBACK_TOKEN" https://clearbrief-api.onrender.com/feedback
+```
+
+Free hosting can reset saved files when the server restarts. Check the reviews regularly and copy them somewhere safe.
 
 ## Known limits
 
 - The rule-based extractor works sentence by sentence. It can miss unusual wording.
 - Scanned PDFs have no readable text, so the app asks the user to paste the text instead.
 - The AI path needs a key and has not yet been tested with a live key.
-- Nothing is saved. Each review lasts only for that session.
+- Briefs are not saved. Reviews are saved, but free hosting may reset the file, so they can be lost.
 - The test results come from requests the team wrote, not from real client requests yet.
+- The hero picture is neon, so it contrasts with the pastel and cottagecore themes.
 
 ## Team
 
@@ -194,6 +233,5 @@ Free backends can sleep. The first review after a quiet period can take up to ab
 | Purnashish Atroliya | Team Leader and Project Coordinator |
 | Rucha Keskar | Backend and AI Developer |
 | Minakshee Yadav | Frontend Developer |
-| Sneha Chaturvedi | Testing, Research and Deployment |
 
 Individual contributions are listed in `docs/SUBMISSION_NOTES.md`.

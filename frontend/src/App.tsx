@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { MouseEvent } from "react";
-import { extractFile, reviewRequest, submitFeedback } from "./api";
+import { API_URL, extractFile, reviewRequest, submitFeedback } from "./api";
 import type { FeedbackInput } from "./api";
 import { downloadText } from "./download";
 import Character from "./Character";
@@ -147,6 +147,11 @@ function Highlighted({ text, terms, quote }: { text: string; terms: string[]; qu
 
 export default function App() {
   const [theme, setTheme] = useState<ThemeId>(readTheme);
+
+  // Wakes the free-hosting server as soon as the page opens, so the first review is faster.
+  useEffect(() => {
+    fetch(`${API_URL}/health`).catch(() => {});
+  }, []);
 
   // Applies the theme to the whole page and remembers it for next time.
   useEffect(() => {
