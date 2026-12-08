@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { MouseEvent } from "react";
-import { extractFile, reviewRequest } from "./api";
+import { extractFile, reviewRequest, submitFeedback } from "./api";
+import type { FeedbackInput } from "./api";
 import { downloadText } from "./download";
 import Character from "./Character";
 import type { ReviewResult } from "./types";
@@ -349,6 +350,8 @@ export default function App() {
           ))}
         </section>
 
+        <p className="jump"><a href="#review">Already tried it? Leave a review ↓</a></p>
+
         <section className="card input-card">
           <div className="card-head">
             <h2>Paste the project request</h2>
@@ -557,6 +560,17 @@ export default function App() {
 
       {copied && <div className="toast" role="status">{copied} copied</div>}
 
+      <section className="card review-card" id="review" aria-labelledby="review-title">
+        <div className="card-head">
+          <h2 id="review-title">Leave a review</h2>
+          <span className="muted small">Takes about 2 minutes</span>
+        </div>
+        <p className="card-desc">
+          Tried ClearBrief? Tell us what you think. Your review goes straight to the team.
+        </p>
+        <ReviewForm />
+      </section>
+
       <footer className="footer">
         <div className="wrap">
           <span>ClearBrief AI never sends anything to clients. You review every brief before you send it.</span>
@@ -564,6 +578,97 @@ export default function App() {
         </div>
       </footer>
     </div>
+  );
+}
+
+const EMPTY_REVIEW: FeedbackInput = { name: "", role: "", rating: 0, worked: "", confused: "", other: "" };
+
+/** Lets testers write their review directly on the site. */
+function ReviewForm() {
+  const [form, setForm] = useState<FeedbackInput>(EMPTY_REVIEW);
+  const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
+  const [message, setMessage] = useState<string | null>(null);
+
+  function set<K extends keyof FeedbackInput>(key: K, value: FeedbackInput[K]) {
+    setForm((f) => ({ ...f, [key]: value }));
+  }
+
+  async function send(e: React.FormEvent) {
+    e.preventDefault();
+    if (form.rating < 1) {
+      setMessage("Please choose a rating from 1 to 5.");
+      return;
+    }
+    if (!form.worked.trim() && !form.confused.trim() && !form.other.trim()) {
+      setMessage("Please write at least one thing in the review boxes.");
+      return;
+    }
+    setStatus("sending");
+    setMessage(null);
+    try {
+      await submitFeedback(form);
+      setStatus("done");
+      setForm(EMPTY_REVIEW);
+    } catch (err) {
+      setStatus("error");
+      setMessage(err instanceof Error ? err.message : "The review could not be saved. Please try again.");
+    }
+  }
+
+  if (status === "done") {
+    return (
+      <div className="review-thanks" role="status">
+        <h3>Thank you!</h3>
+        <p>Your review has been saved. Honest feedback helps the most.</p>
+        <button type="button" className="ghost" onClick={() => setStatus("idle")}>Write another review</button>
+      </div>
+    );
+  }
+
+  return (
+    <form className="review-form" onSubmit={send}>
+      <div className="review-grid">
+        <div className="field">
+          <label htmlFor="rv-name">Your name (optional)</label>
+          <input id="rv-name" value={form.name} maxLength={80} onChange={(e) => set("name", e.target.value)} />
+        </div>
+        <div className="field">
+          <label htmlFor="rv-role">Your role (for example: student, developer, freelancer)</label>
+          <input id="rv-role" value={form.role} maxLength={80} onChange={(e) => set("role", e.target.value)} />
+        </div>
+      </div>
+
+      <fieldset className="rating">
+        <legend>How useful was ClearBrief? (1 = not useful, 5 = very useful)</legend>
+        {[1, 2, 3, 4, 5].map((n) => (
+          <label key={n} className={`rate ${form.rating === n ? "rate-on" : ""}`}>
+            <input type="radio" name="rating" value={n} checked={form.rating === n} onChange={() => set("rating", n)} />
+            {n}
+          </label>
+        ))}
+      </fieldset>
+
+      <div className="field">
+        <label htmlFor="rv-worked">What worked well?</label>
+        <textarea id="rv-worked" rows={3} maxLength={1000} value={form.worked} onChange={(e) => set("worked", e.target.value)} />
+      </div>
+      <div className="field">
+        <label htmlFor="rv-confused">What confused you or did not work?</label>
+        <textarea id="rv-confused" rows={3} maxLength={1000} value={form.confused} onChange={(e) => set("confused", e.target.value)} />
+      </div>
+      <div className="field">
+        <label htmlFor="rv-other">Anything else? (ideas, bugs, what you would change)</label>
+        <textarea id="rv-other" rows={3} maxLength={1000} value={form.other} onChange={(e) => set("other", e.target.value)} />
+      </div>
+
+      <div className="row">
+        <button type="submit" className="primary" disabled={status === "sending"}>
+          {status === "sending" ? "Sending…" : "Submit review"}
+        </button>
+      </div>
+      {message && <p className="error" role="alert">{message}</p>}
+      <p className="muted small">Please do not include private or confidential information in your review.</p>
+    </form>
   );
 }
 

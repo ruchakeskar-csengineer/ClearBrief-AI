@@ -30,3 +30,12 @@ class ReviewResponse(BaseModel):
     questions: List[str]
     extraction_source: Literal["llm", "rules"]
     dropped_items: int = 0  # items removed because their quote was not found
+
+
+class FeedbackIn(BaseModel):
+    name: str = Field("", max_length=80)
+    role: str = Field("", max_length=80)
+    rating: int = Field(..., ge=1, le=5)
+    worked: str = Field("", max_length=1000)
+    confused: str = Field("", max_length=1000)
+    other: str = Field("", max_length=1000)

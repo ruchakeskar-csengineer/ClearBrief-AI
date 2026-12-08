@@ -8,3 +8,4 @@ __pycache__/
 
 # Build output
 *.tsbuildinfo
+backend/data/

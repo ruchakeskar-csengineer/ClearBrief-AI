@@ -1,18 +1,37 @@
 import os
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+
+from fastapi import FastAPI, File, Header, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
 from .checker import (build_checklist, build_questions, find_missing_decisions,
                       find_vague_terms, verify_items, DECISION_QUESTIONS)
 from .extractor import extract_with_llm, extract_with_rules
 from .files import FileError, extract_text
-from .models import ReviewRequest, ReviewResponse
+from .models import FeedbackIn, ReviewRequest, ReviewResponse
 
 app = FastAPI(title="ClearBrief AI API", version="0.2.0")
 
 origins = os.environ.get("CLEARBRIEF_ORIGINS", "http://localhost:5173").split(",")
 app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["*"], allow_headers=["*"])
+
+
+FEEDBACK_FILE = Path(os.environ.get("CLEARBRIEF_FEEDBACK_FILE", "data/feedback.jsonl"))
+
+
+@app.get("/")
+def root():
+    """A friendly front page for the API, so the address does not show "Not Found"."""
+    return {
+        "service": "ClearBrief AI API",
+        "status": "ok",
+        "frontend": os.environ.get("CLEARBRIEF_FRONTEND_URL", "https://clear-brief-ai.vercel.app/"),
+        "health": "/health",
+        "docs": "/docs",
+    }
 
 
 @app.get("/health")
@@ -29,6 +48,31 @@ async def extract_file(file: UploadFile = File(...)):
     except FileError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
     return {"text": text, "filename": file.filename}
+
+
+@app.post("/feedback", status_code=201)
+def submit_feedback(fb: FeedbackIn):
+    """Saves one tester's review. Free hosting may reset files, so check the file regularly."""
+    record = fb.model_dump()
+    record["name"] = record["name"].strip()
+    record["role"] = record["role"].strip()
+    record["received_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    FEEDBACK_FILE.parent.mkdir(parents=True, exist_ok=True)
+    with FEEDBACK_FILE.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(record, ensure_ascii=False) + "\n")
+    return {"status": "saved"}
+
+
+@app.get("/feedback")
+def list_feedback(x_feedback_token: str = Header(default="")):
+    """Lets the team read the reviews. Needs the secret set in FEEDBACK_TOKEN on the server."""
+    expected = os.environ.get("FEEDBACK_TOKEN", "")
+    if not expected or x_feedback_token != expected:
+        raise HTTPException(status_code=404, detail="Not found")
+    if not FEEDBACK_FILE.exists():
+        return {"count": 0, "reviews": []}
+    rows = [json.loads(line) for line in FEEDBACK_FILE.read_text(encoding="utf-8").splitlines() if line.strip()]
+    return {"count": len(rows), "reviews": rows}
 
 
 @app.post("/review", response_model=ReviewResponse)
