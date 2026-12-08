@@ -1159,3 +1159,8 @@ table.reviews th { color: var(--blue); }
 .wall-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .stars { color: var(--amber); letter-spacing: 1px; margin-left: auto; }
 @media (min-width: 640px) { .wall { grid-template-columns: 1fr 1fr; } }
+
+/* How it works */
+.how-card h3 { margin: 16px 0 6px; font-size: 1rem; }
+.how-steps { padding-left: 1.25rem; display: grid; gap: 6px; }
+.how-card ul { padding-left: 1.25rem; display: grid; gap: 6px; }

@@ -413,7 +413,7 @@ export default function App() {
           ))}
         </section>
 
-        <p className="jump"><a href="#what-people-say">See what people say</a> · <a href="#review">Leave a review ↓</a></p>
+        <p className="jump"><a href="#how-it-works">How it works</a> · <a href="#what-people-say">What people say</a> · <a href="#review">Leave a review ↓</a></p>
 
         <section className="card input-card">
           <div className="card-head">
@@ -623,6 +623,8 @@ export default function App() {
 
       {copied && <div className="toast" role="status">{copied} copied</div>}
 
+      <HowItWorks />
+
       <ReviewWall />
 
       <section className="card review-card" id="review" aria-labelledby="review-title">
@@ -643,6 +645,45 @@ export default function App() {
         </div>
       </footer>
     </div>
+  );
+}
+
+/** Explains the product in plain words, then the technical side, then why it helps. */
+function HowItWorks() {
+  return (
+    <section className="card how-card" id="how-it-works" aria-labelledby="how-title">
+      <div className="card-head">
+        <h2 id="how-title">How it works</h2>
+      </div>
+      <p className="card-desc">
+        BriefReady helps you start a project on facts, not guesses. Paste a client's message, and it tells you what they
+        actually asked for, what is vague, and what nobody has decided yet.
+      </p>
+
+      <h3>In 5 steps</h3>
+      <ol className="how-steps">
+        <li><b>Paste</b> a client's message, email or chat. You can also upload a file.</li>
+        <li><b>Split:</b> the app breaks the message into small requirements, one per point.</li>
+        <li><b>Label:</b> each point is <i>Confirmed</i> (the client said it), <i>Unclear</i> (vague words like "modern" or "ASAP"), or <i>Missing</i> (a decision nobody has made, such as the deadline or who provides the content).</li>
+        <li><b>Check:</b> every point must quote the client's exact words. If the quote is not really in the message, the point is removed, so nothing is invented.</li>
+        <li><b>Use:</b> you get an editable brief, a checklist of confirmed items only, and questions to send the client.</li>
+      </ol>
+
+      <h3>How it works behind the scenes</h3>
+      <ul>
+        <li>The website sends your text to a small server (a Python FastAPI backend, hosted on Render).</li>
+        <li>The server splits the text with clear rules. No AI key is needed, so the results are the same every time.</li>
+        <li>Optionally, an AI model can do the splitting. The same word-for-word quote check still applies to its output.</li>
+        <li>Reviews from this page are saved in a Google Sheet and shown here.</li>
+      </ul>
+
+      <h3>Why it helps</h3>
+      <ul>
+        <li>Work doesn't start on guesses, so there are fewer reworks and fewer arguments with clients.</li>
+        <li>The questions to ask the client are ready, so you don't have to write them from scratch.</li>
+        <li>It is honest: it never presents a guess as a fact, and it shows where every point came from.</li>
+      </ul>
+    </section>
   );
 }
 
