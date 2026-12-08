@@ -153,9 +153,10 @@ def list_feedback(x_feedback_token: str = Header(default="")):
     expected = os.environ.get("FEEDBACK_TOKEN", "")
     if not expected or x_feedback_token != expected:
         raise HTTPException(status_code=404, detail="Not found")
-    if not FEEDBACK_FILE.exists():
-        return {"count": 0, "reviews": []}
-    rows = [json.loads(line) for line in FEEDBACK_FILE.read_text(encoding="utf-8").splitlines() if line.strip()]
+    # Read from the Google Sheet, the same place the website reads from. The local file is only a fallback.
+    rows = _sheet_reviews()
+    if rows is None:
+        rows = _local_reviews()
     return {"count": len(rows), "reviews": rows}
 
 
