@@ -19,7 +19,7 @@ Trust event information only from the official sources: support@wecodecoders.in,
 - [x] Explanation of changes made to the Round 1 plan (see below)
 - [x] Three major Round 3 improvements (see below)
 - [x] AI, library, service and dataset disclosure (see the README: "Libraries, services and tools")
-- [ ] Evidence of user testing (see "User testing"; the team adds the results)
+- [x] Evidence of user testing (see "User testing": 14 tester reviews)
 - [ ] Each member's contribution (see "Team contributions"; each member confirms their own line)
 
 ## Test before submitting
@@ -50,7 +50,8 @@ Trust event information only from the official sources: support@wecodecoders.in,
 - "Email questions to client": opens an email with the ranked questions written in
 - Three named samples to try
 - Three themes: Neon retro (default), Dreamy pastel and Cottagecore, chosen from a bar at the top and remembered on the device
-- Review form at the bottom of the page: a 1–5 rating, role, and comments. Reviews are saved on the server
+- Review form at the bottom of the page: a 1–5 rating, role, and comments. Reviews are kept in a Google Sheet, and the team can reply to each one; replies show under the review on the site
+- Try an example button, checklist download (.txt), and a separate How it works page at `/#how`
 - Works on phone and laptop widths (checked in a headless browser at 390 px and 1280 px: no horizontal scrolling, no app console errors)
 - Optional AI extraction (Claude API, JSON only, quote check, one retry), used only when `ANTHROPIC_API_KEY` is set
 
@@ -65,14 +66,21 @@ Run from `backend/`:
 **Honest caveat:** the rules were tuned on these same 25 requests, so these numbers measure the test set, not real-world accuracy. Nine of the 25 requests were added after the first 16, to cover short, long, vague, incomplete, bullet-point and multi-input requests. Their expected results were written before the checks were run. Two of the first expected values were corrected during testing; the reasons are recorded in the test file's history. Real client requests from user testing are the real test (see below).
 
 ## User testing
-Status: **to be completed by the team.** Fill in:
-- Number of people who tried the app, and their role (for example, freelancers, students, small-team leads)
-- How they tried it (their own client message, or a sample)
-- Their main feedback, in their words, and what the team changed because of it
-- The reviews from the review form (see the README, "Reading the reviews")
-- Any real client requests the team collects. Add them to `backend/tests/test_requests.json`, run `python -m tests.eval_requests`, and report the new results here.
+- **Testers:** 14 people rated the app (10 students, 2 developers, 1 freelancer and student, 1 with no role given).
+- **Rating:** average 4.6 out of 5.
+- **What testers liked:** the vague-word highlighting, the quote-checked brief, and the clear layout.
+- **What testers asked for, and what we did:**
+  - A separate How it works page, and clearer guidance on where to start and test: **done** (`/#how`).
+  - An example button for new users: **done** (Try an example).
+  - A checklist download: **done** (Download checklist, .txt).
+  - More vague words, such as "nice", "premium" and "flexible": **done** ("premium" and "flexible" are now flagged).
+  - Team replies to reviews: **done** (replies show under each review on the site).
+  - More interactive features, customisation and faster loading: **noted for Round 3**.
+  - More accurate results with an AI model: **noted for Round 3**. The AI path is built and has not yet been tested with a live key.
+- **Evidence:** the reviews are kept in the Google Sheet and can be read on the team page (see the README, "Reading and replying to reviews").
+- **Still to do:** test with real client requests, add them to `backend/tests/test_requests.json`, and run `python -m tests.eval_requests`.
 
-Target: at least 5 people, and at least 10 real requests added to the test set.
+Target: at least 5 people (met: 14), and at least 10 real requests added to the test set (not yet met).
 
 ## Changes from the Round 1 plan
 - **Screens:** Round 1 planned three screens (input, results, editable brief). Round 2 uses one page, with the same three columns and the editable brief below them. The workflow is the same, and the page needs no navigation.

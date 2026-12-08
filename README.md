@@ -33,11 +33,14 @@ No sign-in is needed.
 - **Upload a file** into any input. Supported types: `.txt`, `.md`, `.csv`, `.eml`, `.json`, `.pdf` and `.docx`, up to 5 MB.
 - **Paste a whole document**, up to 30,000 characters.
 - **See where each point came from.** Each Confirmed and Unclear point shows its source, such as "Source: Email", and its exact quote.
-- **Try a sample.** Three named samples show a vague request, a clear request and a friendly request.
+- **Try an example.** A button loads an example request, so new users can see the result straight away. Three named samples are also available.
 - **Edit and copy the brief.** Copy the full brief, the checklist or the questions, or download the brief as a `.txt` file.
+- **Download the checklist** as a `.txt` file, or copy it.
 - **Email the client questions** with one click. The email opens with the ranked questions already written in.
 - **Pick a look.** Three themes: Neon retro (the default), Dreamy pastel and Cottagecore. The choice is remembered on your device.
 - **Leave a review.** A short form at the bottom of the page: a 1–5 rating, your role, and what worked, what confused you, and ideas.
+- **Read the team's replies.** The team replies to reviews, and each reply appears under the review in "What people say".
+- **Learn how it works.** A separate **How it works** page (`/#how`) explains the product step by step, for beginners and for technical readers, and says where to start and where to test.
 
 ## How to use it
 
@@ -89,6 +92,8 @@ Browser (React + TypeScript, Vite)
    │  POST /review         text (up to 30,000 characters)
    │  POST /extract-file   one uploaded file (up to 5 MB)
    │  POST /feedback       one review from the review form
+   │  GET  /public-reviews reviews and team replies for the website
+   │  POST /reviews/reply  a team reply to one review (team token needed)
    │  GET  /health         wakes and checks the server
    ▼
 Server (FastAPI, Python)
@@ -96,10 +101,10 @@ Server (FastAPI, Python)
    ├─ extractor.py   splits the text into items (rules by default; optional AI model)
    ├─ checker.py     quote check, vague words, missing decisions, checklist, questions
    ├─ models.py      the data shapes the API returns
-   └─ main.py        the routes, and saving reviews to a file
+   └─ main.py        the routes, and saving and reading reviews
 ```
 
-The review and the brief are not stored. Each review runs, returns its result, and is forgotten. The browser keeps the editable brief only while the page is open. The only stored data is the reviews from the review form (see Privacy below).
+The review and the brief are not stored. Each review runs, returns its result, and is forgotten. The browser keeps the editable brief only while the page is open. The only stored data is the reviews from the review form, and the team's replies to them. Reviews are kept in a Google Sheet, which keeps them permanently (see Privacy below).
 
 ## Main technical decisions
 
@@ -142,7 +147,7 @@ The review and the brief are not stored. Each review runs, returns its result, a
 |---|---|---|
 | `CLEARBRIEF_ORIGINS` | The frontend address allowed to call the API, such as `https://clear-brief-ai.vercel.app` | Yes, in production |
 | `FEEDBACK_TOKEN` | A secret word that lets you read the reviews with `GET /feedback` | Yes, to read reviews |
-| `REVIEW_SHEET_URL` | Web-app address of the Google Sheet that keeps every review (see `docs/REVIEW_SHEET.md`) | Recommended |
+| `REVIEW_SHEET_URL` | Web-app address of the Google Sheet that keeps every review and reply (see `docs/REVIEW_SHEET.md`) | Yes, to keep reviews permanently |
 | `CLEARBRIEF_FEEDBACK_FILE` | Where reviews are saved (default `data/feedback.jsonl`) | No |
 | `CLEARBRIEF_FRONTEND_URL` | Shown on the status page at `/` | No |
 | `ANTHROPIC_API_KEY` | Turns on the AI extractor | No (rules are the default) |
@@ -159,7 +164,7 @@ The review and the brief are not stored. Each review runs, returns its result, a
 ```
 backend/
   app/
-    main.py         the routes: /, /health, /review, /extract-file, /feedback
+    main.py         the routes: /, /health, /review, /extract-file, /feedback, /public-reviews, /reviews/reply
     extractor.py    AI extraction (optional) and the rule-based extractor
     checker.py      quote check, vague words, missing decisions, checklist, questions
     files.py        reads text from uploaded files
@@ -199,7 +204,7 @@ Browser checks (headless Chromium, run by the team): the main flows were checked
 
 ## Privacy, security and accessibility
 
-- **Privacy:** client requests, uploaded files and briefs are not stored. They are processed in memory and returned to the browser. **Reviews from the review form are stored** on the server, in a file, with the name, role, rating and comments you type. Do not paste private or confidential information into the review form. If you turn on the AI model, the text you review is sent to that third-party model; do not paste data you are not allowed to share.
+- **Privacy:** client requests, uploaded files and briefs are not stored. They are processed in memory and returned to the browser. **Reviews from the review form are stored** in a Google Sheet, with the name, role, rating and comments you type, and any team reply is stored in the same row. Do not paste private or confidential information into the review form. If you turn on the AI model, the text you review is sent to that third-party model; do not paste data you are not allowed to share.
 - **Security:** only the frontend's address can call the API (set by `CLEARBRIEF_ORIGINS`). Uploads are limited to 5 MB and to the file types above. Reading the reviews needs the `FEEDBACK_TOKEN` secret. The API key, if used, is kept on the server and never sent to the browser.
 - **Human oversight:** the product never sends anything to a client. A person reads and approves every brief.
 - **Accessibility:** buttons and fields have labels, and every control can be used from the keyboard. Motion is turned off for people who prefer reduced motion. Buttons are at least 44 px tall for touch screens. A formal accessibility audit has not been done yet.
@@ -211,7 +216,7 @@ Browser checks (headless Chromium, run by the team): the main flows were checked
 
 Free backends sleep when idle. The page now wakes the server on load, but the first review after a quiet period can still take up to about a minute. Open the `/health` link a few minutes before judging.
 
-**Reading the reviews:** open https://clear-brief-ai.vercel.app/#reviews, enter the `FEEDBACK_TOKEN`, and the table shows every review. You can download it as a CSV file. The token is not saved in the browser.
+**Reading and replying to reviews:** open https://clear-brief-ai.vercel.app/#reviews, enter the `FEEDBACK_TOKEN`, and the table shows every review. Under each review, type a reply and click **Save reply**. The reply appears under that review on the main site, under "What people say". You can download the reviews as a CSV file, and the CSV includes the replies. The token is not saved in the browser.
 
 Or use the command line:
 
@@ -219,14 +224,14 @@ Or use the command line:
 curl -H "x-feedback-token: YOUR_FEEDBACK_TOKEN" https://clearbrief-api.onrender.com/feedback
 ```
 
-Free hosting can reset saved files when the server restarts. Check the reviews regularly and copy them somewhere safe.
+Reviews live in the Google Sheet, so a server restart does not remove them. A review is saved only once the sheet confirms it; if the sheet cannot be reached, the reviewer is asked to try again. Saving a team reply never deletes or changes a review. Keep a copy of the sheet (File → Make a copy) as a backup.
 
 ## Known limits
 
 - The rule-based extractor works sentence by sentence. It can miss unusual wording.
 - Scanned PDFs have no readable text, so the app asks the user to paste the text instead.
 - The AI path needs a key and has not yet been tested with a live key.
-- Briefs are not saved. Reviews are saved, but free hosting may reset the file, so they can be lost.
+- Briefs are not saved. Reviews are kept in the Google Sheet. The server keeps only a temporary copy, which can reset.
 - The test results come from requests the team wrote, not from real client requests yet.
 - The hero picture is neon, so it contrasts with the pastel and cottagecore themes.
 
