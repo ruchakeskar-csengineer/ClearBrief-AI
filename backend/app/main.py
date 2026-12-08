@@ -137,7 +137,7 @@ def reply_to_review(body: ReplyIn, x_feedback_token: str = Header(default="")):
         raise HTTPException(status_code=503, detail="Replies need the Google Sheet to be set up.")
     try:
         res = httpx.post(url, json={"action": "reply", "received_at": body.received_at, "reply": body.reply.strip()},
-                         timeout=8, follow_redirects=True)
+                         timeout=20, follow_redirects=True)
         result = res.json()
     except Exception:
         raise HTTPException(status_code=502, detail="The reply could not be saved. Please try again.")
