@@ -1197,3 +1197,16 @@ table.reviews th { color: var(--blue); }
 }
 .team-reply b { color: var(--amber); }
 .reply-item { border-color: rgba(var(--amber-rgb, 255, 190, 60), 0.6); }
+
+/* Phone-only section tabs. On laptops all three columns show side by side and the tabs stay hidden. */
+.col-tabs { display: none; }
+@media (max-width: 860px) {
+  .col-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+  .col-tabs .chip { min-height: 44px; flex: 1 1 0; }
+  .columns.show-confirmed .col.unclear,
+  .columns.show-confirmed .col.missing,
+  .columns.show-unclear .col.confirmed,
+  .columns.show-unclear .col.missing,
+  .columns.show-missing .col.confirmed,
+  .columns.show-missing .col.unclear { display: none; }
+}

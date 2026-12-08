@@ -180,6 +180,8 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [activeQuote, setActiveQuote] = useState<string | null>(null);
   const [activeSample, setActiveSample] = useState<number | null>(null);
+  // On phones, one section is shown at a time. Choose it with the tabs above the columns.
+  const [phoneSection, setPhoneSection] = useState<"confirmed" | "unclear" | "missing">("confirmed");
   const [exampleNote, setExampleNote] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const [uploadingId, setUploadingId] = useState<number | null>(null);
@@ -549,7 +551,21 @@ export default function App() {
               </p>
             </section>
 
-            <section className="columns">
+            <nav className="col-tabs" aria-label="Choose a section to show">
+              {(["confirmed", "unclear", "missing"] as const).map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  className={`chip ${phoneSection === k ? "chip-on" : ""}`}
+                  aria-pressed={phoneSection === k}
+                  onClick={() => setPhoneSection(k)}
+                >
+                  {k === "confirmed" ? "Confirmed" : k === "unclear" ? "Unclear" : "Missing"}
+                </button>
+              ))}
+            </nav>
+
+            <section className={`columns show-${phoneSection}`}>
               <div className="col confirmed">
                 <h3><span className="dot" />Confirmed <span className="count">{confirmed.length}</span></h3>
                 <p className="col-desc">{COLUMN_INFO.confirmed}</p>
