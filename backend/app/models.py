@@ -39,8 +39,3 @@ class FeedbackIn(BaseModel):
     worked: str = Field("", max_length=1000)
     confused: str = Field("", max_length=1000)
     other: str = Field("", max_length=1000)
-
-
-class ReplyIn(BaseModel):
-    received_at: str = Field(..., min_length=1, max_length=40)
-    reply: str = Field(..., min_length=1, max_length=1000)

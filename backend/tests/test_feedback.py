@@ -97,37 +97,3 @@ def test_public_reviews_read_from_the_sheet_when_set(tmp_path, monkeypatch):
     body = c.get("/public-reviews").json()
     assert body["reviews"][0]["name"] == "Asha"
     assert body["reviews"][0]["role"] == ""  # missing fields are filled in
-
-
-def test_reply_needs_the_token(tmp_path, monkeypatch):
-    monkeypatch.setenv("REVIEW_SHEET_URL", "https://example.test/sheet")
-    c = client(tmp_path, monkeypatch)
-    res = c.post("/reviews/reply", json={"received_at": "2026-12-08T10:00:00Z", "reply": "Thanks!"})
-    assert res.status_code == 404
-
-
-def test_reply_is_sent_to_the_sheet(tmp_path, monkeypatch):
-    sent = {}
-
-    class FakeResponse:
-        def json(self):
-            return {"status": "replied"}
-
-    def fake_post(url, json=None, timeout=None, follow_redirects=None):
-        sent.update(json)
-        return FakeResponse()
-
-    monkeypatch.setattr(main.httpx, "post", fake_post)
-    monkeypatch.setenv("REVIEW_SHEET_URL", "https://example.test/sheet")
-    c = client(tmp_path, monkeypatch)
-    res = c.post("/reviews/reply", json={"received_at": "2026-12-08T10:00:00Z", "reply": "Thanks!"},
-                 headers={"x-feedback-token": "secret-token"})
-    assert res.status_code == 201
-    assert sent["action"] == "reply" and sent["reply"] == "Thanks!"
-
-
-def test_reply_needs_the_sheet(tmp_path, monkeypatch):
-    monkeypatch.delenv("REVIEW_SHEET_URL", raising=False)
-    c = client(tmp_path, monkeypatch)
-    res = c.post("/reviews/reply", json={"received_at": "x", "reply": "y"}, headers={"x-feedback-token": "secret-token"})
-    assert res.status_code == 503

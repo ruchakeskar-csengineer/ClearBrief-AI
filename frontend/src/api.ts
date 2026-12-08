@@ -50,7 +50,7 @@ export async function submitFeedback(input: FeedbackInput): Promise<void> {
   }
 }
 
-export type StoredReview = FeedbackInput & { received_at: string; team_reply?: string };
+export type StoredReview = FeedbackInput & { received_at: string };
 
 /** Fetches every saved review. The secret token is checked by the server. */
 export async function fetchReviews(token: string): Promise<{ count: number; reviews: StoredReview[] }> {
@@ -67,17 +67,4 @@ export async function fetchPublicReviews(): Promise<StoredReview[]> {
   if (!res.ok) throw new Error(`Could not load reviews (${res.status}).`);
   const body = await res.json();
   return body.reviews ?? [];
-}
-
-/** Team-only: adds a reply under a review. */
-export async function postReply(token: string, receivedAt: string, reply: string): Promise<void> {
-  const res = await fetch(`${API_URL}/reviews/reply`, {
-    method: "POST",
-    headers: { "content-type": "application/json", "x-feedback-token": token },
-    body: JSON.stringify({ received_at: receivedAt, reply }),
-  });
-  if (!res.ok) {
-    const body = await res.json().catch(() => ({}));
-    throw new Error(typeof body.detail === "string" ? body.detail : `The reply could not be saved (${res.status}).`);
-  }
 }

@@ -148,15 +148,13 @@ function Highlighted({ text, terms, quote }: { text: string; terms: string[]; qu
 
 export default function App() {
   const [theme, setTheme] = useState<ThemeId>(readTheme);
-  // "/#reviews" is the team's reviews page (token-protected); "/#how" is the How it works page.
-  const [route, setRoute] = useState(() => window.location.hash);
+  // "/#reviews" shows the team's reviews page, which is protected by the token.
+  const [onReviews, setOnReviews] = useState(() => window.location.hash === "#reviews");
   useEffect(() => {
-    const onHash = () => setRoute(window.location.hash);
+    const onHash = () => setOnReviews(window.location.hash === "#reviews");
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
-  const onReviews = route === "#reviews";
-  const onHow = route === "#how";
 
   // Wakes the free-hosting server as soon as the page opens, so the first review is faster.
   useEffect(() => {
@@ -180,7 +178,6 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [activeQuote, setActiveQuote] = useState<string | null>(null);
   const [activeSample, setActiveSample] = useState<number | null>(null);
-  const [exampleNote, setExampleNote] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const [uploadingId, setUploadingId] = useState<number | null>(null);
   // The inputs as they were when the last review ran, so each point can show its source.
@@ -247,12 +244,6 @@ export default function App() {
     setNextId(2);
     setActiveSample(index);
     setError(null);
-  }
-
-  // Loads the first example only. The user then presses Review, so they see each step.
-  function tryExample() {
-    pickSample(0);
-    setExampleNote("Example loaded. Now press “Review request”.");
   }
 
   function updateSource(id: number, patch: Partial<Source>) {
@@ -353,7 +344,6 @@ export default function App() {
     )}`;
 
   if (onReviews) return <ReviewsAdmin />;
-  if (onHow) return <HowPage />;
 
   return (
     <div className="page">
@@ -423,11 +413,11 @@ export default function App() {
           ))}
         </section>
 
-        <p className="jump"><a href="#start">Start here ↓</a> · <a href="#how">How it works</a> · <a href="#what-people-say">What people say</a> · <a href="#review">Leave a review ↓</a></p>
+        <p className="jump"><a href="#how-it-works">How it works</a> · <a href="#what-people-say">What people say</a> · <a href="#review">Leave a review ↓</a></p>
 
-        <section className="card input-card" id="start" aria-labelledby="start-title">
+        <section className="card input-card">
           <div className="card-head">
-            <h2 id="start-title">Paste the project request</h2>
+            <h2>Paste the project request</h2>
             <span className="muted small">
               {combined.length} / {MAX_CHARACTERS} characters · {filledCount} input{filledCount === 1 ? "" : "s"}
             </span>
@@ -490,12 +480,8 @@ export default function App() {
             <button type="button" className="ghost" onClick={addSource}>+ Add another input</button>
           </div>
 
-          <div className="row">
-            <button type="button" className="ghost" onClick={tryExample}>Try an example</button>
-            {exampleNote && <span className="muted small" role="status">{exampleNote}</span>}
-          </div>
           <div className="samples">
-            <span className="muted small">Or pick a sample:</span>
+            <span className="muted small">Try a sample:</span>
             {SAMPLES.map((s, i) => (
               <button
                 key={s.label}
@@ -620,7 +606,6 @@ export default function App() {
                 <button className="primary" onClick={() => copy(briefText, "Full brief")}>Copy full brief</button>
                 <button onClick={() => downloadText("briefready-brief.txt", briefText)}>Download brief (.txt)</button>
                 <button onClick={() => copy(checklistText, "Checklist")}>Copy checklist</button>
-                <button onClick={() => downloadText("briefready-checklist.txt", checklistText)}>Download checklist (.txt)</button>
                 <button onClick={() => copy(questionsText, "Questions")}>Copy questions</button>
                 <a className="ghost link-button" href={mailtoHref}>Email questions to client</a>
               </div>
@@ -638,12 +623,7 @@ export default function App() {
 
       {copied && <div className="toast" role="status">{copied} copied</div>}
 
-      <section className="card how-teaser" aria-label="About BriefReady">
-        <p>
-          <b>New here?</b> <a href="#how">Read How it works</a> for a plain-language guide, the technical
-          side, and why it helps.
-        </p>
-      </section>
+      <HowItWorks />
 
       <ReviewWall />
 
@@ -680,14 +660,6 @@ function HowItWorks() {
         actually asked for, what is vague, and what nobody has decided yet.
       </p>
 
-      <h3>Where to start and where to test</h3>
-      <ol className="how-steps">
-        <li>Click <b>Try an example</b> in the input section, or paste your own client message.</li>
-        <li>Click <b>Review request</b>. The result appears below in three columns: Confirmed, Unclear and Missing.</li>
-        <li>Edit the brief if you want, then copy or download it, with the checklist and the questions.</li>
-        <li>Leave a review at the bottom of the page. The team can reply, and the reply shows under your review.</li>
-      </ol>
-
       <h3>In 5 steps</h3>
       <ol className="how-steps">
         <li><b>Paste</b> a client's message, email or chat. You can also upload a file.</li>
@@ -712,18 +684,6 @@ function HowItWorks() {
         <li>It is honest: it never presents a guess as a fact, and it shows where every point came from.</li>
       </ul>
     </section>
-  );
-}
-
-/** The separate How it works page, opened at /#how. */
-function HowPage() {
-  return (
-    <div className="page">
-      <main className="wrap admin">
-        <p className="jump"><a href="#">← Back to BriefReady</a> · <a href="#start">Start here</a></p>
-        <HowItWorks />
-      </main>
-    </div>
   );
 }
 
@@ -767,7 +727,6 @@ function ReviewWall() {
             {r.worked && <p><b>Worked:</b> {r.worked}</p>}
             {r.confused && <p><b>Confusing:</b> {r.confused}</p>}
             {r.other && <p><b>Ideas:</b> {r.other}</p>}
-            {r.team_reply && <p className="team-reply"><b>Team reply:</b> {r.team_reply}</p>}
           </article>
         ))}
       </div>
