@@ -1148,3 +1148,14 @@ button.ghost {
 table.reviews { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
 table.reviews th, table.reviews td { text-align: left; vertical-align: top; padding: 8px; border-bottom: 1px solid var(--line); }
 table.reviews th { color: var(--blue); }
+
+/* What people say (public reviews) */
+.wall { display: grid; gap: 12px; grid-template-columns: 1fr; }
+.wall-item {
+  border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px;
+  background: rgba(var(--ink-rgb), 0.5);
+}
+.wall-item p { margin: 4px 0; }
+.wall-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.stars { color: var(--amber); letter-spacing: 1px; margin-left: auto; }
+@media (min-width: 640px) { .wall { grid-template-columns: 1fr 1fr; } }

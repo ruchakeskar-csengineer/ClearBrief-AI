@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { MouseEvent } from "react";
-import { API_URL, extractFile, reviewRequest, submitFeedback } from "./api";
-import type { FeedbackInput } from "./api";
+import { API_URL, extractFile, fetchPublicReviews, reviewRequest, submitFeedback } from "./api";
+import type { FeedbackInput, StoredReview } from "./api";
 import { downloadText } from "./download";
 import Character from "./Character";
 import ReviewsAdmin from "./ReviewsAdmin";
@@ -413,7 +413,7 @@ export default function App() {
           ))}
         </section>
 
-        <p className="jump"><a href="#review">Already tried it? Leave a review ↓</a></p>
+        <p className="jump"><a href="#what-people-say">See what people say</a> · <a href="#review">Leave a review ↓</a></p>
 
         <section className="card input-card">
           <div className="card-head">
@@ -623,6 +623,8 @@ export default function App() {
 
       {copied && <div className="toast" role="status">{copied} copied</div>}
 
+      <ReviewWall />
+
       <section className="card review-card" id="review" aria-labelledby="review-title">
         <div className="card-head">
           <h2 id="review-title">Spill the tea ☕ rate BriefReady</h2>
@@ -641,6 +643,53 @@ export default function App() {
         </div>
       </footer>
     </div>
+  );
+}
+
+/** Shows what people have said. Refreshes every minute, so new reviews appear without reloading. */
+function ReviewWall() {
+  const [reviews, setReviews] = useState<StoredReview[] | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    const load = () =>
+      fetchPublicReviews()
+        .then((r) => { if (alive) { setReviews(r); setFailed(false); } })
+        .catch(() => { if (alive) setFailed(true); });
+    load();
+    const timer = setInterval(load, 60000);
+    return () => { alive = false; clearInterval(timer); };
+  }, []);
+
+  const average = reviews && reviews.length
+    ? (reviews.reduce((sum, r) => sum + Number(r.rating || 0), 0) / reviews.length).toFixed(1)
+    : null;
+
+  return (
+    <section className="card wall-card" id="what-people-say" aria-labelledby="wall-title">
+      <div className="card-head">
+        <h2 id="wall-title">What people say</h2>
+        {average && <span className="muted small">{reviews?.length} review{reviews?.length === 1 ? "" : "s"} · average {average} / 5</span>}
+      </div>
+      {reviews === null && !failed && <p className="muted">Loading reviews…</p>}
+      {failed && <p className="muted">Reviews are loading slowly. Try refreshing in a moment.</p>}
+      {reviews && reviews.length === 0 && <p className="muted">No reviews yet. Be the first to leave one below.</p>}
+      <div className="wall">
+        {(reviews ?? []).map((r, i) => (
+          <article className="wall-item" key={i}>
+            <div className="wall-top">
+              <strong>{r.name || "Anonymous"}</strong>
+              {r.role && <span className="tag">{r.role}</span>}
+              <span className="stars" aria-label={`${r.rating} out of 5`}>{"★".repeat(Number(r.rating) || 0)}{"☆".repeat(5 - (Number(r.rating) || 0))}</span>
+            </div>
+            {r.worked && <p><b>Worked:</b> {r.worked}</p>}
+            {r.confused && <p><b>Confusing:</b> {r.confused}</p>}
+            {r.other && <p><b>Ideas:</b> {r.other}</p>}
+          </article>
+        ))}
+      </div>
+    </section>
   );
 }
 

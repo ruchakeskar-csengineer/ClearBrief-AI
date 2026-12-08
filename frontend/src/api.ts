@@ -60,3 +60,11 @@ export async function fetchReviews(token: string): Promise<{ count: number; revi
   }
   return res.json();
 }
+
+/** Reviews shown on the website for everyone. */
+export async function fetchPublicReviews(): Promise<StoredReview[]> {
+  const res = await fetch(`${API_URL}/public-reviews`);
+  if (!res.ok) throw new Error(`Could not load reviews (${res.status}).`);
+  const body = await res.json();
+  return body.reviews ?? [];
+}

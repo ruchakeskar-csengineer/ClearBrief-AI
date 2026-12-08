@@ -79,6 +79,46 @@ def copy_to_sheet(record: dict) -> None:
         pass
 
 
+_public_cache = {"at": 0.0, "reviews": None}
+PUBLIC_CACHE_SECONDS = 60
+
+
+def _local_reviews() -> list:
+    if not FEEDBACK_FILE.exists():
+        return []
+    return [json.loads(line) for line in FEEDBACK_FILE.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def _sheet_reviews() -> list:
+    """Reads every review from the Google Sheet (REVIEW_SHEET_URL). Returns None if it cannot be reached."""
+    url = os.environ.get("REVIEW_SHEET_URL")
+    if not url:
+        return None
+    try:
+        res = httpx.get(url, timeout=8, follow_redirects=True)
+        res.raise_for_status()
+        rows = res.json().get("reviews", [])
+        return [r for r in rows if isinstance(r, dict)]
+    except Exception:
+        return None
+
+
+@app.get("/public-reviews")
+def public_reviews():
+    """Reviews shown on the website for everyone. Newest first, at most 100."""
+    import time
+    now = time.time()
+    if _public_cache["reviews"] is None or now - _public_cache["at"] > PUBLIC_CACHE_SECONDS:
+        rows = _sheet_reviews()
+        if rows is None:
+            rows = _local_reviews()
+        _public_cache["reviews"] = rows
+        _public_cache["at"] = now
+    rows = list(reversed(_public_cache["reviews"]))[:100]
+    keys = ["received_at", "name", "role", "rating", "worked", "confused", "other"]
+    return {"count": len(rows), "reviews": [{k: r.get(k, "") for k in keys} for r in rows]}
+
+
 @app.get("/feedback")
 def list_feedback(x_feedback_token: str = Header(default="")):
     """Lets the team read the reviews. Needs the secret set in FEEDBACK_TOKEN on the server."""

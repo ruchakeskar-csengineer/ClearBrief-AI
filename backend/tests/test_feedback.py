@@ -68,3 +68,32 @@ def test_sheet_failure_does_not_stop_the_review(tmp_path, monkeypatch):
     c = client(tmp_path, monkeypatch)
     assert c.post("/feedback", json={"rating": 3}).status_code == 201
     assert c.get("/feedback", headers={"x-feedback-token": "secret-token"}).json()["count"] == 1
+
+
+def test_public_reviews_show_saved_reviews_without_a_token(tmp_path, monkeypatch):
+    main._public_cache.update({"at": 0.0, "reviews": None})
+    monkeypatch.delenv("REVIEW_SHEET_URL", raising=False)
+    c = client(tmp_path, monkeypatch)
+    c.post("/feedback", json={"rating": 5, "worked": "First"})
+    c.post("/feedback", json={"rating": 2, "worked": "Second"})
+    body = c.get("/public-reviews").json()
+    assert body["count"] == 2
+    assert body["reviews"][0]["worked"] == "Second"  # newest first
+
+
+def test_public_reviews_read_from_the_sheet_when_set(tmp_path, monkeypatch):
+    main._public_cache.update({"at": 0.0, "reviews": None})
+
+    class FakeResponse:
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {"reviews": [{"received_at": "2026-12-08T10:00:00Z", "name": "Asha", "rating": 4, "worked": "Good"}]}
+
+    monkeypatch.setattr(main.httpx, "get", lambda *a, **k: FakeResponse())
+    monkeypatch.setenv("REVIEW_SHEET_URL", "https://example.test/sheet")
+    c = client(tmp_path, monkeypatch)
+    body = c.get("/public-reviews").json()
+    assert body["reviews"][0]["name"] == "Asha"
+    assert body["reviews"][0]["role"] == ""  # missing fields are filled in
