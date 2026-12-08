@@ -25,6 +25,27 @@ const SAMPLES = [
 /** The kinds of input a user can add. They are for the user's own organisation only. */
 const SOURCE_TYPES = ["Client message", "Email", "WhatsApp chat", "Call notes", "Team notes", "Other"];
 
+/** The looks a visitor can pick. Neon is the default. */
+const THEMES = [
+  { id: "neon", label: "Neon retro" },
+  { id: "pastel", label: "Dreamy pastel" },
+  { id: "cottage", label: "Cottagecore" },
+] as const;
+type ThemeId = (typeof THEMES)[number]["id"];
+
+const THEME_KEY = "clearbrief-theme";
+
+/** Reads the saved theme. Private browsing can block storage, so any failure falls back to neon. */
+function readTheme(): ThemeId {
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === "pastel" || saved === "cottage") return saved;
+  } catch {
+    /* storage unavailable */
+  }
+  return "neon";
+}
+
 /** Long enough for a whole document, but still under the server's limit. */
 const MAX_CHARACTERS = 30000;
 
@@ -125,6 +146,18 @@ function Highlighted({ text, terms, quote }: { text: string; terms: string[]; qu
 }
 
 export default function App() {
+  const [theme, setTheme] = useState<ThemeId>(readTheme);
+
+  // Applies the theme to the whole page and remembers it for next time.
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+    try {
+      localStorage.setItem(THEME_KEY, theme);
+    } catch {
+      /* storage unavailable: the theme still applies for this visit */
+    }
+  }, [theme]);
+
   const [sources, setSources] = useState<Source[]>([{ id: 1, label: "Client message", text: "" }]);
   const [nextId, setNextId] = useState(2);
   const [result, setResult] = useState<ReviewResult | null>(null);
@@ -305,6 +338,21 @@ export default function App() {
         <div className="orb orb-2" />
         <div className="orb orb-3" />
       </div>
+
+      <nav className="theme-bar wrap" aria-label="Choose a look">
+        <span className="muted small">Pick a vibe:</span>
+        {THEMES.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            className={`theme-btn ${theme === t.id ? "theme-on" : ""}`}
+            aria-pressed={theme === t.id}
+            onClick={() => setTheme(t.id)}
+          >
+            {t.label}
+          </button>
+        ))}
+      </nav>
 
       <header className="hero" onMouseMove={tilt} onMouseLeave={untilt}>
         <div className="wrap hero-grid">
