@@ -59,7 +59,7 @@ cd backend
 python3 -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python -m pytest -q                # runs the 31 tests
+python -m pytest -q                # runs the 32 tests
 uvicorn app.main:app --reload --port 8000
 ```
 
@@ -185,7 +185,7 @@ docs/
 
 Run from `backend/`:
 
-- `python -m pytest -q`: **31 tests pass**. They cover the checks, file reading, the review and upload routes, and saving reviews.
+- `python -m pytest -q`: **32 tests pass**. They cover the checks, file reading, the review and upload routes, and saving reviews.
 - `python -m tests.eval_requests`: results on the 25-request set:
   - Quote check: 121 of 121 extracted items passed
   - Vague-word detection: 25 of 25 requests correct

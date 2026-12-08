@@ -66,8 +66,18 @@ def split_requirements(sentence: str) -> List[str]:
     return [p.strip(" .!?") for p in pieces if len(re.findall(r"[A-Za-z0-9]", p)) >= 2]
 
 
+RESPONSIBILITY_RE = re.compile(
+    r"(^|\b\w+\s+)will\s+(send|provide|share|review|approve|supply|write|confirm|decide|sign off|pay)\b"
+    r"|\bresponsible\b|\bowner\b|\bprovided by\b|\bsigns? off\b|\bapproves?\b",
+    re.I,
+)
+
+
 def _category(text: str) -> str:
     lower = text.lower()
+    # Who does what comes first, so "We will send the photos by 1 Feb" is a responsibility.
+    if RESPONSIBILITY_RE.search(text):
+        return "responsibility"
     if re.search(DATE_WORDS, lower):
         return "date"
     if re.search(r"\b(must|only|budget|limit|maximum|max|mobile|browser|language)\b", lower):

@@ -106,3 +106,11 @@ def test_vague_word_question_is_asked_once():
     items = [i for i in __import__("app.extractor", fromlist=["x"]).extract_with_rules(text)]
     qs = build_questions(items, find_missing_decisions(text), find_vague_terms(text))
     assert sum("modern" in q for q in qs) == 1
+
+
+def test_responsibility_is_labelled_as_responsibility():
+    from app.extractor import extract_with_rules
+    items = extract_with_rules("Priya will review the drafts. We will send the photos by 1 Feb 2027.")
+    labels = {i.text: i.category for i in items}
+    assert labels["Priya will review the drafts"] == "responsibility"
+    assert labels["Will send the photos by 1 Feb 2027"] == "responsibility"
