@@ -13,7 +13,7 @@ from .extractor import extract_with_llm, extract_with_rules
 from .files import MAX_FILE_BYTES, FileError, extract_text
 from .models import FeedbackIn, ReviewRequest, ReviewResponse
 
-app = FastAPI(title="ClearBrief AI API", version="0.2.0")
+app = FastAPI(title="BriefReady API", version="0.2.0")
 
 origins = os.environ.get("CLEARBRIEF_ORIGINS", "http://localhost:5173").split(",")
 app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["*"], allow_headers=["*"])
@@ -26,7 +26,7 @@ FEEDBACK_FILE = Path(os.environ.get("CLEARBRIEF_FEEDBACK_FILE", "data/feedback.j
 def root():
     """A friendly front page for the API, so the address does not show "Not Found"."""
     return {
-        "service": "ClearBrief AI API",
+        "service": "BriefReady API",
         "status": "ok",
         "frontend": os.environ.get("CLEARBRIEF_FRONTEND_URL", "https://clear-brief-ai.vercel.app/"),
         "health": "/health",

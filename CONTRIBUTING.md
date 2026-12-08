@@ -22,6 +22,3 @@
 - **Frontend**: `frontend/`. Owner: Minakshee
 - **Testing, research and deployment**: `backend/tests/test_requests.json`, `docs/`, the deploy settings. Owner: Sneha
 - **Plan, coordination and submission**: `README.md`, `docs/`. Owner: Purnashish
-
-## Round 2 deadline
-Submissions close **Tuesday 8 December, 10:00 AM IST**. Merge all work by Monday evening.

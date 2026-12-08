@@ -1,4 +1,4 @@
-# Render blueprint: deploys the ClearBrief AI API (backend folder).
+# Render blueprint: deploys the BriefReady API (backend folder).
 # Render reads this file when you choose New → Blueprint and pick this repo.
 services:
   - type: web

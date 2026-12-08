@@ -1,10 +1,10 @@
-# ClearBrief AI
+# BriefReady
 
 **Paste a vague project request. Get a checked, editable brief.**
 
 Freelancers, students and small teams often get requests like *"Make me a modern website, ASAP, with all features."* Nobody knows what "modern" means, what features are needed, or when it is due, so work starts on a guess.
 
-ClearBrief AI sorts every point in a request into three groups:
+BriefReady sorts every point in a request into three groups:
 
 - **Confirmed:** the request clearly says it. Each point shows the exact words it came from.
 - **Unclear:** the wording is vague, such as *modern*, *ASAP* or *user-friendly*.
@@ -29,7 +29,7 @@ No sign-in is needed.
 
 ## What you can do
 
-- **Paste one request, or several inputs.** Add as many inputs as you like: a client email, a WhatsApp chat, call notes or your team's notes. Each input has a type label, and ClearBrief checks them together.
+- **Paste one request, or several inputs.** Add as many inputs as you like: a client email, a WhatsApp chat, call notes or your team's notes. Each input has a type label, and BriefReady checks them together.
 - **Upload a file** into any input. Supported types: `.txt`, `.md`, `.csv`, `.eml`, `.json`, `.pdf` and `.docx`, up to 5 MB.
 - **Paste a whole document**, up to 30,000 characters.
 - **See where each point came from.** Each Confirmed and Unclear point shows its source, such as "Source: Email", and its exact quote.

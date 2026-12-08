@@ -33,7 +33,7 @@ const THEMES = [
 ] as const;
 type ThemeId = (typeof THEMES)[number]["id"];
 
-const THEME_KEY = "clearbrief-theme";
+const THEME_KEY = "briefready-theme";
 
 /** Reads the saved theme. Private browsing can block storage, so any failure falls back to neon. */
 function readTheme(): ThemeId {
@@ -60,7 +60,7 @@ const STEPS = [
   },
   {
     title: "Review",
-    text: "ClearBrief sorts every point into Confirmed, Unclear or Missing, and shows the exact words each point came from.",
+    text: "BriefReady sorts every point into Confirmed, Unclear or Missing, and shows the exact words each point came from.",
   },
   {
     title: "Edit",
@@ -68,7 +68,7 @@ const STEPS = [
   },
   {
     title: "Share",
-    text: "Copy, download or email the brief, checklist or client questions. ClearBrief never sends anything for you.",
+    text: "Copy, download or email the brief, checklist or client questions. BriefReady never sends anything for you.",
   },
 ];
 
@@ -83,7 +83,7 @@ const FEATURES = [
   },
   {
     title: "Missing decisions",
-    text: "Every project needs a deadline, a clear scope, an owner for the content, and a definition of “finished”. ClearBrief checks for all four.",
+    text: "Every project needs a deadline, a clear scope, an owner for the content, and a definition of “finished”. BriefReady checks for all four.",
   },
   {
     title: "Editable brief",
@@ -363,10 +363,10 @@ export default function App() {
         <div className="wrap hero-grid">
           <div className="hero-inner">
             <p className="eyebrow">CodeCrafters India 2026</p>
-            <h1>ClearBrief AI</h1>
+            <h1>BriefReady</h1>
             <p className="lede">
               Vague client requests cause late projects and angry invoices. Paste the request here and
-              ClearBrief turns it into a checked, editable brief. Every confirmed point shows the exact
+              BriefReady turns it into a checked, editable brief. Every confirmed point shows the exact
               words it came from, so you always know what the client really said.
             </p>
             <div className="hero-badges">
@@ -394,7 +394,7 @@ export default function App() {
           ))}
         </ol>
 
-        <section className="features" aria-label="What ClearBrief checks">
+        <section className="features" aria-label="What BriefReady checks">
           {FEATURES.map((f) => (
             <div key={f.title} className="feature">
               <h3>{f.title}</h3>
@@ -414,7 +414,7 @@ export default function App() {
           </div>
           <p className="card-desc">
             Add as many inputs as you like: the client's email, a WhatsApp chat, your call notes, or your
-            team's own notes. ClearBrief checks all of them together, and every point must still match exact
+            team's own notes. BriefReady checks all of them together, and every point must still match exact
             words from one of them.
           </p>
 
@@ -594,7 +594,7 @@ export default function App() {
               <EditableField label="Questions for the client (ranked)" value={questionsText} onChange={setQuestionsText} />
               <div className="row copy-row">
                 <button className="primary" onClick={() => copy(briefText, "Full brief")}>Copy full brief</button>
-                <button onClick={() => downloadText("clearbrief-brief.txt", briefText)}>Download brief (.txt)</button>
+                <button onClick={() => downloadText("briefready-brief.txt", briefText)}>Download brief (.txt)</button>
                 <button onClick={() => copy(checklistText, "Checklist")}>Copy checklist</button>
                 <button onClick={() => copy(questionsText, "Questions")}>Copy questions</button>
                 <a className="ghost link-button" href={mailtoHref}>Email questions to client</a>
@@ -615,18 +615,18 @@ export default function App() {
 
       <section className="card review-card" id="review" aria-labelledby="review-title">
         <div className="card-head">
-          <h2 id="review-title">Spill the tea ☕ rate ClearBrief</h2>
+          <h2 id="review-title">Spill the tea ☕ rate BriefReady</h2>
           <span className="muted small">2 min, no cap</span>
         </div>
         <p className="card-desc">
-          Tried ClearBrief? Drop your honest take. What slapped, what's giving confusing, what should we fix? It goes straight to the team, no filter needed.
+          Tried BriefReady? Drop your honest take. What slapped, what's giving confusing, what should we fix? It goes straight to the team, no filter needed.
         </p>
         <ReviewForm />
       </section>
 
       <footer className="footer">
         <div className="wrap">
-          <span>ClearBrief AI never sends anything to clients. You review every brief before you send it.</span>
+          <span>BriefReady never sends anything to clients. You review every brief before you send it.</span>
           <span>Built during CodeCrafters India 2026</span>
         </div>
       </footer>
