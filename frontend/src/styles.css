@@ -1182,3 +1182,18 @@ table.reviews th { color: var(--blue); }
 .reply-box { display: grid; gap: 0.4rem; margin-top: 0.5rem; }
 .reply-box textarea { width: 100%; }
 .how-teaser p { margin: 0; }
+
+/* Colour only: make the How it works, What people say and team reply sections stand out from the page */
+.how-card, .how-teaser, .wall-card {
+  border: 2px solid rgba(var(--blue-rgb), 0.75);
+  box-shadow: 0 0 22px rgba(var(--blue-rgb), 0.28);
+}
+.how-card h2, .wall-card h2 { color: var(--amber); }
+.how-card h3 { color: var(--blue); }
+.wall-item { border-color: rgba(var(--blue-rgb), 0.5); }
+.team-reply {
+  border-left: 4px solid var(--amber);
+  background: rgba(var(--amber-rgb, 255, 190, 60), 0.16);
+}
+.team-reply b { color: var(--amber); }
+.reply-item { border-color: rgba(var(--amber-rgb, 255, 190, 60), 0.6); }
