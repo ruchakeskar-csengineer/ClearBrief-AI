@@ -962,14 +962,30 @@ button.ghost {
   border: 1px solid rgba(45, 226, 255, 0.35); background: rgba(7, 1, 26, 0.6); color: inherit; font: inherit;
 }
 .review-form input:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
-.rating { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; }
+.rating { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .rating legend { font-weight: 600; margin-bottom: 6px; }
 .rate {
   display: inline-flex; align-items: center; justify-content: center; min-width: 48px; min-height: 44px;
-  margin-right: 8px; border-radius: 10px; border: 1px solid rgba(157, 77, 255, 0.5); cursor: pointer; padding: 0 12px;
+  border-radius: 10px; border: 1px solid rgba(157, 77, 255, 0.5); cursor: pointer; padding: 0 12px;
 }
 .rate input { position: absolute; opacity: 0; pointer-events: none; }
 .rate-on { background: var(--pink); color: #07011a; border-color: var(--pink); font-weight: 700; }
 .rate:focus-within { outline: 3px solid var(--blue); outline-offset: 2px; }
 .review-thanks { padding: 16px 0; }
 @media (min-width: 640px) { .review-grid { grid-template-columns: 1fr 1fr; } }
+
+/* Review section: playful touches */
+.review-card { position: relative; overflow: hidden; border-color: rgba(255, 46, 151, 0.55); }
+.review-card::before {
+  content: ""; position: absolute; inset: -40% -20% auto auto; width: 260px; height: 260px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 46, 151, 0.35), transparent 70%); pointer-events: none;
+}
+.review-card h2 { font-family: "Orbitron", sans-serif; text-transform: uppercase; letter-spacing: 0.04em; font-size: 1.1rem; }
+.review-card .card-desc { color: #e9dcff; }
+.review-form button.primary { background: linear-gradient(90deg, var(--pink), var(--purple)); box-shadow: 0 0 18px rgba(255, 46, 151, 0.5); }
+.rate { transition: transform 0.15s ease, box-shadow 0.15s ease; }
+.rate:hover { transform: translateY(-2px); box-shadow: 0 0 12px rgba(45, 226, 255, 0.4); }
+.rate-on { animation: pop 0.25s ease; box-shadow: 0 0 16px rgba(255, 46, 151, 0.6); }
+@keyframes pop { 0% { transform: scale(0.85); } 70% { transform: scale(1.08); } 100% { transform: scale(1); } }
+.review-thanks h3 { font-family: "Orbitron", sans-serif; color: var(--green); }
+@media (prefers-reduced-motion: reduce) { .rate, .rate-on { animation: none; transition: none; } }

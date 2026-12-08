@@ -562,11 +562,11 @@ export default function App() {
 
       <section className="card review-card" id="review" aria-labelledby="review-title">
         <div className="card-head">
-          <h2 id="review-title">Leave a review</h2>
-          <span className="muted small">Takes about 2 minutes</span>
+          <h2 id="review-title">Spill the tea ☕ rate ClearBrief</h2>
+          <span className="muted small">2 min, no cap</span>
         </div>
         <p className="card-desc">
-          Tried ClearBrief? Tell us what you think. Your review goes straight to the team.
+          Tried ClearBrief? Drop your honest take. What slapped, what's giving confusing, what should we fix? It goes straight to the team, no filter needed.
         </p>
         <ReviewForm />
       </section>
@@ -596,11 +596,11 @@ function ReviewForm() {
   async function send(e: React.FormEvent) {
     e.preventDefault();
     if (form.rating < 1) {
-      setMessage("Please choose a rating from 1 to 5.");
+      setMessage("Pick a rating from 1 to 5 first 🙏");
       return;
     }
     if (!form.worked.trim() && !form.confused.trim() && !form.other.trim()) {
-      setMessage("Please write at least one thing in the review boxes.");
+      setMessage("Drop at least one thing in the boxes first 🙏");
       return;
     }
     setStatus("sending");
@@ -618,9 +618,9 @@ function ReviewForm() {
   if (status === "done") {
     return (
       <div className="review-thanks" role="status">
-        <h3>Thank you!</h3>
-        <p>Your review has been saved. Honest feedback helps the most.</p>
-        <button type="button" className="ghost" onClick={() => setStatus("idle")}>Write another review</button>
+        <h3>Ate that, thank you 🙌</h3>
+        <p>Your review is saved. Real feedback is the whole vibe, so we appreciate you.</p>
+        <button type="button" className="ghost" onClick={() => setStatus("idle")}>Drop another review</button>
       </div>
     );
   }
@@ -629,17 +629,17 @@ function ReviewForm() {
     <form className="review-form" onSubmit={send}>
       <div className="review-grid">
         <div className="field">
-          <label htmlFor="rv-name">Your name (optional)</label>
+          <label htmlFor="rv-name">Your name (optional, or a vibe name)</label>
           <input id="rv-name" value={form.name} maxLength={80} onChange={(e) => set("name", e.target.value)} />
         </div>
         <div className="field">
-          <label htmlFor="rv-role">Your role (for example: student, developer, freelancer)</label>
+          <label htmlFor="rv-role">What do you do? (student, dev, freelancer, designer…)</label>
           <input id="rv-role" value={form.role} maxLength={80} onChange={(e) => set("role", e.target.value)} />
         </div>
       </div>
 
       <fieldset className="rating">
-        <legend>How useful was ClearBrief? (1 = not useful, 5 = very useful)</legend>
+        <legend>Rate the vibe (1 = mid, 5 = elite)</legend>
         {[1, 2, 3, 4, 5].map((n) => (
           <label key={n} className={`rate ${form.rating === n ? "rate-on" : ""}`}>
             <input type="radio" name="rating" value={n} checked={form.rating === n} onChange={() => set("rating", n)} />
@@ -649,25 +649,25 @@ function ReviewForm() {
       </fieldset>
 
       <div className="field">
-        <label htmlFor="rv-worked">What worked well?</label>
+        <label htmlFor="rv-worked">What slapped? 🔥</label>
         <textarea id="rv-worked" rows={3} maxLength={1000} value={form.worked} onChange={(e) => set("worked", e.target.value)} />
       </div>
       <div className="field">
-        <label htmlFor="rv-confused">What confused you or did not work?</label>
+        <label htmlFor="rv-confused">What was confusing or broke? 💀</label>
         <textarea id="rv-confused" rows={3} maxLength={1000} value={form.confused} onChange={(e) => set("confused", e.target.value)} />
       </div>
       <div className="field">
-        <label htmlFor="rv-other">Anything else? (ideas, bugs, what you would change)</label>
+        <label htmlFor="rv-other">Ideas, bugs, or what you'd change ✨</label>
         <textarea id="rv-other" rows={3} maxLength={1000} value={form.other} onChange={(e) => set("other", e.target.value)} />
       </div>
 
       <div className="row">
         <button type="submit" className="primary" disabled={status === "sending"}>
-          {status === "sending" ? "Sending…" : "Submit review"}
+          {status === "sending" ? "Sending it…" : "Send it 🚀"}
         </button>
       </div>
       {message && <p className="error" role="alert">{message}</p>}
-      <p className="muted small">Please do not include private or confidential information in your review.</p>
+      <p className="muted small">Keep it chill: no private or confidential info, please.</p>
     </form>
   );
 }
