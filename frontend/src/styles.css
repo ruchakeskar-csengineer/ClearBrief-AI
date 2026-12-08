@@ -1137,3 +1137,14 @@ button.ghost {
 :root[data-theme="cottage"] .stat {
   box-shadow: 0 0 0 1px rgba(109, 125, 87, 0.15), 0 14px 30px -18px rgba(59, 44, 32, 0.35);
 }
+
+/* Reviews page (team only) */
+.admin { padding-top: 24px; padding-bottom: 40px; }
+.token-input {
+  min-height: 44px; padding: 10px 12px; border-radius: 999px; min-width: 220px; flex: 1;
+  border: 1px solid var(--line); background: var(--panel-solid); color: var(--text); font: inherit;
+}
+.table-wrap { overflow-x: auto; margin-top: 12px; }
+table.reviews { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+table.reviews th, table.reviews td { text-align: left; vertical-align: top; padding: 8px; border-bottom: 1px solid var(--line); }
+table.reviews th { color: var(--blue); }

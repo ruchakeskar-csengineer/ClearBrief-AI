@@ -4,6 +4,7 @@ import { API_URL, extractFile, reviewRequest, submitFeedback } from "./api";
 import type { FeedbackInput } from "./api";
 import { downloadText } from "./download";
 import Character from "./Character";
+import ReviewsAdmin from "./ReviewsAdmin";
 import type { ReviewResult } from "./types";
 
 /** Named samples, so judges can pick one and see a different result each time. */
@@ -147,6 +148,13 @@ function Highlighted({ text, terms, quote }: { text: string; terms: string[]; qu
 
 export default function App() {
   const [theme, setTheme] = useState<ThemeId>(readTheme);
+  // "/#reviews" shows the team's reviews page, which is protected by the token.
+  const [onReviews, setOnReviews] = useState(() => window.location.hash === "#reviews");
+  useEffect(() => {
+    const onHash = () => setOnReviews(window.location.hash === "#reviews");
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
 
   // Wakes the free-hosting server as soon as the page opens, so the first review is faster.
   useEffect(() => {
@@ -334,6 +342,8 @@ export default function App() {
     `&body=${encodeURIComponent(
       `Hi,\n\nBefore we start, could you help us answer these questions?\n\n${questionsText}\n\nThank you.`
     )}`;
+
+  if (onReviews) return <ReviewsAdmin />;
 
   return (
     <div className="page">

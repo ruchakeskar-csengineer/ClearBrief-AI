@@ -49,3 +49,14 @@ export async function submitFeedback(input: FeedbackInput): Promise<void> {
     throw new Error(typeof body.detail === "string" ? body.detail : `The review could not be saved (${res.status}).`);
   }
 }
+
+export type StoredReview = FeedbackInput & { received_at: string };
+
+/** Fetches every saved review. The secret token is checked by the server. */
+export async function fetchReviews(token: string): Promise<{ count: number; reviews: StoredReview[] }> {
+  const res = await fetch(`${API_URL}/feedback`, { headers: { "x-feedback-token": token } });
+  if (!res.ok) {
+    throw new Error(res.status === 404 ? "Wrong token, or the review list is not turned on yet." : `Could not load reviews (${res.status}).`);
+  }
+  return res.json();
+}

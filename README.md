@@ -209,7 +209,9 @@ Browser checks (headless Chromium, run by the team): the main flows were checked
 
 Free backends sleep when idle. The page now wakes the server on load, but the first review after a quiet period can still take up to about a minute. Open the `/health` link a few minutes before judging.
 
-**Reading the reviews:**
+**Reading the reviews:** open https://clear-brief-ai.vercel.app/#reviews, enter the `FEEDBACK_TOKEN`, and the table shows every review. You can download it as a CSV file. The token is not saved in the browser.
+
+Or use the command line:
 
 ```bash
 curl -H "x-feedback-token: YOUR_FEEDBACK_TOKEN" https://clearbrief-api.onrender.com/feedback
