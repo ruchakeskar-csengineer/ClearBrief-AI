@@ -12,7 +12,7 @@ from .checker import (build_checklist, build_questions, find_missing_decisions,
                       find_vague_terms, verify_items, DECISION_QUESTIONS)
 from .extractor import extract_with_llm, extract_with_rules
 from .files import MAX_FILE_BYTES, FileError, extract_text
-from .models import FeedbackIn, ReviewRequest, ReviewResponse
+from .models import FeedbackIn, ReplyIn, ReviewRequest, ReviewResponse
 
 app = FastAPI(title="BriefReady API", version="0.2.0")
 
@@ -115,8 +115,29 @@ def public_reviews():
         _public_cache["reviews"] = rows
         _public_cache["at"] = now
     rows = list(reversed(_public_cache["reviews"]))[:100]
-    keys = ["received_at", "name", "role", "rating", "worked", "confused", "other"]
+    keys = ["received_at", "name", "role", "rating", "worked", "confused", "other", "team_reply"]
     return {"count": len(rows), "reviews": [{k: r.get(k, "") for k in keys} for r in rows]}
+
+
+@app.post("/reviews/reply", status_code=201)
+def reply_to_review(body: ReplyIn, x_feedback_token: str = Header(default="")):
+    """Team-only: adds a reply under a review. Replies are written to the Google Sheet, so they are kept."""
+    expected = os.environ.get("FEEDBACK_TOKEN", "")
+    if not expected or x_feedback_token != expected:
+        raise HTTPException(status_code=404, detail="Not found")
+    url = os.environ.get("REVIEW_SHEET_URL")
+    if not url:
+        raise HTTPException(status_code=503, detail="Replies need the Google Sheet to be set up.")
+    try:
+        res = httpx.post(url, json={"action": "reply", "received_at": body.received_at, "reply": body.reply.strip()},
+                         timeout=8, follow_redirects=True)
+        result = res.json()
+    except Exception:
+        raise HTTPException(status_code=502, detail="The reply could not be saved. Please try again.")
+    if result.get("status") != "replied":
+        raise HTTPException(status_code=404, detail="That review was not found in the sheet.")
+    _public_cache.update({"at": 0.0, "reviews": None})
+    return {"status": "saved"}
 
 
 @app.get("/feedback")

@@ -1164,3 +1164,21 @@ table.reviews th { color: var(--blue); }
 .how-card h3 { margin: 16px 0 6px; font-size: 1rem; }
 .how-steps { padding-left: 1.25rem; display: grid; gap: 6px; }
 .how-card ul { padding-left: 1.25rem; display: grid; gap: 6px; }
+
+/* Team replies (shown on the wall and on the team page) */
+.team-reply {
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.7rem;
+  border-left: 3px solid rgba(128, 128, 128, 0.6);
+  border-radius: 6px;
+  background: rgba(128, 128, 128, 0.08);
+}
+.reply-list { margin-top: 1.5rem; display: grid; gap: 0.8rem; }
+.reply-item {
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  border-radius: 12px;
+  padding: 0.8rem 1rem;
+}
+.reply-box { display: grid; gap: 0.4rem; margin-top: 0.5rem; }
+.reply-box textarea { width: 100%; }
+.how-teaser p { margin: 0; }

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { fetchReviews } from "./api";
+import { fetchReviews, postReply } from "./api";
 import type { StoredReview } from "./api";
 import { downloadText } from "./download";
 
@@ -27,8 +27,8 @@ export default function ReviewsAdmin() {
   function exportCsv() {
     if (!reviews) return;
     const esc = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
-    const head = ["received_at", "name", "role", "rating", "worked", "confused", "other"];
-    const rows = reviews.map((r) => [r.received_at, r.name, r.role, r.rating, r.worked, r.confused, r.other].map(esc).join(","));
+    const head = ["received_at", "name", "role", "rating", "worked", "confused", "other", "team_reply"];
+    const rows = reviews.map((r) => [r.received_at, r.name, r.role, r.rating, r.worked, r.confused, r.other, r.team_reply ?? ""].map(esc).join(","));
     downloadText("briefready-reviews.csv", [head.join(","), ...rows].join("\n"));
   }
 
@@ -62,7 +62,7 @@ export default function ReviewsAdmin() {
             <div className="table-wrap">
               <table className="reviews">
                 <thead>
-                  <tr><th>When (UTC)</th><th>Name</th><th>Role</th><th>Rating</th><th>Worked</th><th>Confused</th><th>Ideas</th></tr>
+                  <tr><th>When (UTC)</th><th>Name</th><th>Role</th><th>Rating</th><th>Worked</th><th>Confused</th><th>Ideas</th><th>Team reply</th></tr>
                 </thead>
                 <tbody>
                   {reviews.map((r, i) => (
@@ -74,14 +74,67 @@ export default function ReviewsAdmin() {
                       <td>{r.worked || "—"}</td>
                       <td>{r.confused || "—"}</td>
                       <td>{r.other || "—"}</td>
+                      <td>{r.team_reply || "—"}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
           )}
+          {reviews && reviews.length > 0 && (
+            <div className="reply-list">
+              <h3>Reply to a review</h3>
+              <p className="muted small">Replies appear under the review on the site, so the reviewer can see them. Saving a reply never deletes a review.</p>
+              {reviews.map((r) => (
+                <article className="reply-item" key={r.received_at}>
+                  <p className="small"><b>{r.name || "Anonymous"}</b> ({r.rating}/5): {r.worked || r.confused || r.other || "No comment"}</p>
+                  <ReplyBox review={r} token={token} onSaved={load} />
+                </article>
+              ))}
+            </div>
+          )}
         </section>
       </main>
+    </div>
+  );
+}
+
+function ReplyBox({ review, token, onSaved }: { review: StoredReview; token: string; onSaved: () => void }) {
+  const [text, setText] = useState(review.team_reply ?? "");
+  const [note, setNote] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function send() {
+    if (!text.trim()) return;
+    setBusy(true);
+    setNote(null);
+    try {
+      await postReply(token, review.received_at, text.trim());
+      setNote("Reply saved. It now shows under this review on the site.");
+      onSaved();
+    } catch (e) {
+      setNote(e instanceof Error ? e.message : "The reply could not be saved.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="reply-box">
+      <label className="small muted" htmlFor={`reply-${review.received_at}`}>Reply shown on the site</label>
+      <textarea
+        id={`reply-${review.received_at}`}
+        rows={2}
+        maxLength={1000}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+      />
+      <div className="row">
+        <button type="button" onClick={send} disabled={busy || !text.trim() || !token}>
+          {busy ? "Saving…" : "Save reply"}
+        </button>
+        {note && <span className="small muted" role="status">{note}</span>}
+      </div>
     </div>
   );
 }
