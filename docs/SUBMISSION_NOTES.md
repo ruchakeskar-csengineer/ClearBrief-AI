@@ -56,7 +56,7 @@ Trust event information only from the official sources: support@wecodecoders.in,
 
 ## Test results
 Run from `backend/`:
-- `python -m pytest -q`: **34 tests pass** (unit tests for the checks, file reading, API routes and saving reviews)
+- `python -m pytest -q`: **39 tests pass** (unit tests for the checks, file reading, API routes, saving reviews and team replies)
 - `python -m tests.eval_requests` on the 25-request set:
   - Quote check: 121 of 121 extracted items passed (target 100%)
   - Vague-word detection: 25 of 25 requests correct
@@ -79,7 +79,7 @@ Target: at least 5 people, and at least 10 real requests added to the test set.
 - **Input:** Round 1 planned one pasted request. Round 2 accepts several inputs (email, chat, call notes, team notes), file uploads, and whole documents up to 30,000 characters. Each point shows its source.
 - **Extraction:** Round 1 planned AI extraction as the main path. Round 2 uses a rule-based extractor by default, so the product works without an API key and its results are repeatable. The AI path is built and switches on when a key is set. It has not yet been tested with a live key.
 - **Outputs:** Round 1 planned a checklist and questions. Round 2 adds a downloadable brief, and an email link for the client questions.
-- **Testing:** Round 1 planned 15 to 20 test requests. Round 2 has a 25-request test set, an evaluation script and 34 automated tests.
+- **Testing:** Round 1 planned 15 to 20 test requests. Round 2 has a 25-request test set, an evaluation script and 39 automated tests.
 - **Hosting:** Round 1 planned a Drive-based team workflow. Round 2 is deployed on Vercel (frontend) and Render (backend), with the code on GitHub.
 - **Design:** the interface has a neon retro look by default, with two alternative themes, a hero picture and motion effects. Motion is turned off for users who prefer reduced motion.
 

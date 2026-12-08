@@ -15,6 +15,8 @@ VAGUE_TERMS = {
     "nice": "What does 'nice' mean? Name the specific look or behaviour wanted.",
     "good": "What does 'good' mean? Name the measurable result wanted.",
     "all features": "Which features exactly? List them.",
+    "premium": "What does 'premium' mean? Name the look, quality or features wanted.",
+    "flexible": "What does 'flexible' mean? Name the changes the client expects to make themselves.",
 }
 
 DATE_WORDS = r"(today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday|week|weeks|day|days|month|deadline|due|by \d|\d{1,2}(st|nd|rd|th)?\s*(dec|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov)|\d{4}-\d{2}-\d{2}|\d{1,2}:\d{2}|\d{1,2}\s*(am|pm))"
