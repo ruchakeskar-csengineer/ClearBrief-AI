@@ -48,8 +48,15 @@ def test_rating_must_be_between_1_and_5(tmp_path, monkeypatch):
 def test_review_is_copied_to_the_sheet_when_set(tmp_path, monkeypatch):
     sent = {}
 
+    class Confirmed:
+        status_code = 200
+
+        def json(self):
+            return {"status": "saved"}
+
     def fake_post(url, json=None, timeout=None, follow_redirects=None):
         sent["url"], sent["json"] = url, json
+        return Confirmed()
 
     monkeypatch.setattr(main.httpx, "post", fake_post)
     monkeypatch.setenv("REVIEW_SHEET_URL", "https://example.test/sheet")
@@ -59,15 +66,16 @@ def test_review_is_copied_to_the_sheet_when_set(tmp_path, monkeypatch):
     assert sent["json"]["worked"] == "Nice"
 
 
-def test_sheet_failure_does_not_stop_the_review(tmp_path, monkeypatch):
+def test_review_is_not_saved_when_the_sheet_fails(tmp_path, monkeypatch):
     def broken_post(*args, **kwargs):
         raise RuntimeError("sheet is down")
 
     monkeypatch.setattr(main.httpx, "post", broken_post)
     monkeypatch.setenv("REVIEW_SHEET_URL", "https://example.test/sheet")
     c = client(tmp_path, monkeypatch)
-    assert c.post("/feedback", json={"rating": 3}).status_code == 201
-    assert c.get("/feedback", headers={"x-feedback-token": "secret-token"}).json()["count"] == 1
+    # The reviewer is told to try again, and nothing is saved that could be lost on a reset.
+    assert c.post("/feedback", json={"rating": 3}).status_code == 503
+    assert c.get("/feedback", headers={"x-feedback-token": "secret-token"}).json()["count"] == 0
 
 
 def test_public_reviews_show_saved_reviews_without_a_token(tmp_path, monkeypatch):

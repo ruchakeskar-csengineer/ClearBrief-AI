@@ -59,24 +59,29 @@ def submit_feedback(fb: FeedbackIn):
     record["name"] = record["name"].strip()
     record["role"] = record["role"].strip()
     record["received_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    # The sheet is the permanent copy. Only save the review once the sheet has confirmed it,
+    # so a review is never lost without the reviewer being told.
+    if not copy_to_sheet(record):
+        raise HTTPException(status_code=503, detail="Your review could not be saved right now. Please try again in a minute.")
     FEEDBACK_FILE.parent.mkdir(parents=True, exist_ok=True)
     with FEEDBACK_FILE.open("a", encoding="utf-8") as f:
         f.write(json.dumps(record, ensure_ascii=False) + "\n")
-    copy_to_sheet(record)
     return {"status": "saved"}
 
 
-def copy_to_sheet(record: dict) -> None:
-    """Also sends the review to a Google Sheet, which keeps it even when the server resets.
+def copy_to_sheet(record: dict) -> bool:
+    """Sends the review to the Google Sheet, which keeps it when the server resets.
+    Returns True only when the sheet confirms it saved the row.
     Set REVIEW_SHEET_URL to the web-app address from the setup guide in docs/REVIEW_SHEET.md.
-    A failure here never stops the review from being saved."""
+    With no REVIEW_SHEET_URL (local testing only) it returns True so local saving still works."""
     url = os.environ.get("REVIEW_SHEET_URL")
     if not url:
-        return
+        return True
     try:
-        httpx.post(url, json=record, timeout=8, follow_redirects=True)
+        res = httpx.post(url, json=record, timeout=15, follow_redirects=True)
+        return res.status_code == 200 and res.json().get("status") == "saved"
     except Exception:
-        pass
+        return False
 
 
 _public_cache = {"at": 0.0, "reviews": None}
@@ -95,7 +100,8 @@ def _sheet_reviews() -> list:
     if not url:
         return None
     try:
-        res = httpx.get(url, timeout=8, follow_redirects=True)
+        # Google Apps Script can be slow to wake up, so allow up to 20 seconds.
+        res = httpx.get(url, timeout=20, follow_redirects=True)
         res.raise_for_status()
         rows = res.json().get("reviews", [])
         return [r for r in rows if isinstance(r, dict)]
@@ -111,7 +117,8 @@ def public_reviews():
     if _public_cache["reviews"] is None or now - _public_cache["at"] > PUBLIC_CACHE_SECONDS:
         rows = _sheet_reviews()
         if rows is None:
-            rows = _local_reviews()
+            # The sheet was slow or unreachable: keep the last list that worked, never show empty by mistake.
+            rows = _public_cache["reviews"] if _public_cache["reviews"] is not None else _local_reviews()
         _public_cache["reviews"] = rows
         _public_cache["at"] = now
     rows = list(reversed(_public_cache["reviews"]))[:100]
