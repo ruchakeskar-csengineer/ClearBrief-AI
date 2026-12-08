@@ -357,7 +357,7 @@ export default function App() {
       <header className="hero" onMouseMove={tilt} onMouseLeave={untilt}>
         <div className="wrap hero-grid">
           <div className="hero-inner">
-            <p className="eyebrow">Team purnashishhacks1608 · CodeCrafters India 2026</p>
+            <p className="eyebrow">CodeCrafters India 2026</p>
             <h1>ClearBrief AI</h1>
             <p className="lede">
               Vague client requests cause late projects and angry invoices. Paste the request here and
