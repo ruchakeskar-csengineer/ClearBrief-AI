@@ -43,3 +43,28 @@ def test_feedback_list_is_off_when_no_token_is_set(tmp_path, monkeypatch):
 def test_rating_must_be_between_1_and_5(tmp_path, monkeypatch):
     c = client(tmp_path, monkeypatch)
     assert c.post("/feedback", json={"rating": 9}).status_code == 422
+
+
+def test_review_is_copied_to_the_sheet_when_set(tmp_path, monkeypatch):
+    sent = {}
+
+    def fake_post(url, json=None, timeout=None, follow_redirects=None):
+        sent["url"], sent["json"] = url, json
+
+    monkeypatch.setattr(main.httpx, "post", fake_post)
+    monkeypatch.setenv("REVIEW_SHEET_URL", "https://example.test/sheet")
+    c = client(tmp_path, monkeypatch)
+    assert c.post("/feedback", json={"rating": 4, "worked": "Nice"}).status_code == 201
+    assert sent["url"] == "https://example.test/sheet"
+    assert sent["json"]["worked"] == "Nice"
+
+
+def test_sheet_failure_does_not_stop_the_review(tmp_path, monkeypatch):
+    def broken_post(*args, **kwargs):
+        raise RuntimeError("sheet is down")
+
+    monkeypatch.setattr(main.httpx, "post", broken_post)
+    monkeypatch.setenv("REVIEW_SHEET_URL", "https://example.test/sheet")
+    c = client(tmp_path, monkeypatch)
+    assert c.post("/feedback", json={"rating": 3}).status_code == 201
+    assert c.get("/feedback", headers={"x-feedback-token": "secret-token"}).json()["count"] == 1

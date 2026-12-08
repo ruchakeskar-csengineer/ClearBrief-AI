@@ -59,7 +59,7 @@ cd backend
 python3 -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python -m pytest -q                # runs the 32 tests
+python -m pytest -q                # runs the 34 tests
 uvicorn app.main:app --reload --port 8000
 ```
 
@@ -142,6 +142,7 @@ The review and the brief are not stored. Each review runs, returns its result, a
 |---|---|---|
 | `CLEARBRIEF_ORIGINS` | The frontend address allowed to call the API, such as `https://clear-brief-ai.vercel.app` | Yes, in production |
 | `FEEDBACK_TOKEN` | A secret word that lets you read the reviews with `GET /feedback` | Yes, to read reviews |
+| `REVIEW_SHEET_URL` | Web-app address of the Google Sheet that keeps every review (see `docs/REVIEW_SHEET.md`) | Recommended |
 | `CLEARBRIEF_FEEDBACK_FILE` | Where reviews are saved (default `data/feedback.jsonl`) | No |
 | `CLEARBRIEF_FRONTEND_URL` | Shown on the status page at `/` | No |
 | `ANTHROPIC_API_KEY` | Turns on the AI extractor | No (rules are the default) |
@@ -179,13 +180,14 @@ frontend/
   public/hero-character.webp   the hero picture
 docs/
   SUBMISSION_NOTES.md   Round 2 checklist, results and team contributions
+  REVIEW_SHEET.md       one-time setup to keep reviews in a Google Sheet
 ```
 
 ## Test results
 
 Run from `backend/`:
 
-- `python -m pytest -q`: **32 tests pass**. They cover the checks, file reading, the review and upload routes, and saving reviews.
+- `python -m pytest -q`: **34 tests pass**. They cover the checks, file reading, the review and upload routes, and saving reviews.
 - `python -m tests.eval_requests`: results on the 25-request set:
   - Quote check: 121 of 121 extracted items passed
   - Vague-word detection: 25 of 25 requests correct

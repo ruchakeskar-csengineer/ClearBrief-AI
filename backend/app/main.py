@@ -4,6 +4,7 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
+import httpx
 from fastapi import FastAPI, File, Header, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -61,7 +62,21 @@ def submit_feedback(fb: FeedbackIn):
     FEEDBACK_FILE.parent.mkdir(parents=True, exist_ok=True)
     with FEEDBACK_FILE.open("a", encoding="utf-8") as f:
         f.write(json.dumps(record, ensure_ascii=False) + "\n")
+    copy_to_sheet(record)
     return {"status": "saved"}
+
+
+def copy_to_sheet(record: dict) -> None:
+    """Also sends the review to a Google Sheet, which keeps it even when the server resets.
+    Set REVIEW_SHEET_URL to the web-app address from the setup guide in docs/REVIEW_SHEET.md.
+    A failure here never stops the review from being saved."""
+    url = os.environ.get("REVIEW_SHEET_URL")
+    if not url:
+        return
+    try:
+        httpx.post(url, json=record, timeout=8, follow_redirects=True)
+    except Exception:
+        pass
 
 
 @app.get("/feedback")
