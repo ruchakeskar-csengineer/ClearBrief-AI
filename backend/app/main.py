@@ -100,7 +100,8 @@ def _sheet_reviews() -> list:
     if not url:
         return None
     try:
-        res = httpx.get(url, timeout=8, follow_redirects=True)
+        # Google Apps Script can be slow to wake up, so allow up to 20 seconds.
+        res = httpx.get(url, timeout=20, follow_redirects=True)
         res.raise_for_status()
         rows = res.json().get("reviews", [])
         return [r for r in rows if isinstance(r, dict)]
@@ -116,7 +117,8 @@ def public_reviews():
     if _public_cache["reviews"] is None or now - _public_cache["at"] > PUBLIC_CACHE_SECONDS:
         rows = _sheet_reviews()
         if rows is None:
-            rows = _local_reviews()
+            # The sheet was slow or unreachable: keep the last list that worked, never show empty by mistake.
+            rows = _public_cache["reviews"] if _public_cache["reviews"] is not None else _local_reviews()
         _public_cache["reviews"] = rows
         _public_cache["at"] = now
     rows = list(reversed(_public_cache["reviews"]))[:100]
