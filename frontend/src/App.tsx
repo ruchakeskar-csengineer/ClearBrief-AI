@@ -393,7 +393,7 @@ export default function App() {
             </p>
             <div className="hero-badges">
               <span>No sign-in needed</span>
-              <span>Works without an AI key</span>
+              <span>Works without an API key</span>
               <span>You approve every brief</span>
             </div>
           </div>
@@ -529,7 +529,7 @@ export default function App() {
               <div className="stat stat-unclear"><b>{unclear.length}</b><span>Unclear</span></div>
               <div className="stat stat-missing"><b>{result.open_decisions.length}</b><span>Missing</span></div>
               <div className="stat-note muted small">
-                {result.extraction_source === "llm" ? "Extracted with an AI model" : "Extracted with rules (no AI key)"}
+                {result.extraction_source === "llm" ? "Extracted with an AI model" : "Extracted with rules (no API key)"}
                 {result.dropped_items > 0 && ` · ${result.dropped_items} item(s) removed: quote not found in the original`}
               </div>
             </section>
@@ -716,7 +716,7 @@ function HowItWorks() {
       <h3>How it works behind the scenes</h3>
       <ul>
         <li>The website sends your text to a small server (a Python FastAPI backend, hosted on Render).</li>
-        <li>The server splits the text with clear rules. No AI key is needed, so the results are the same every time.</li>
+        <li>The server splits the text with clear rules. No API key is needed, so the results are the same every time.</li>
         <li>Optionally, an AI model can do the splitting. The same word-for-word quote check still applies to its output.</li>
         <li>Reviews from this page are saved in a Google Sheet and shown here.</li>
       </ul>
