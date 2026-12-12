@@ -88,6 +88,16 @@ npm run dev                        # opens on http://localhost:5173
 
 Example: "Build a modern e-commerce website with product listings and complete it within 30 days." gives 3 Confirmed items (the e-commerce website, product listings, the 30-day timeline), 1 Unclear item (*modern*), and 2 Missing decisions (scope and content owner).
 
+## Roadmap
+
+- **Next:** run the AI extraction path with a live key on at least 50 requests, and report quote-check accuracy.
+- **Next:** test with real client requests and add them to the test set.
+- **Next:** check that each quote matches the meaning of its point, not only its words.
+- **Future:** semantic AI, to match requirements that are worded differently by meaning, with each match still checked against the original text.
+- **Future:** RAG (retrieval-augmented generation), to ask questions about an uploaded document, searching its text first so answers quote the right passage.
+- **Future:** accounts and synced saved briefs across devices.
+- **Future:** a formal accessibility audit.
+
 ## Architecture
 
 ```

@@ -96,7 +96,8 @@ bullets("Product roadmap and future plan", [
  "Next: run the AI path with a live key on at least 50 requests and report quote accuracy (the open Round 3 promise).",
  "Next: test with real client requests and add them to the test set.",
  "Next: check that each quote matches the meaning of its point, not only its words.",
- "Future, not in this round: ask questions about an uploaded document, using search over its text (retrieval, RAG) so answers quote the right passage.",
+ "Future: semantic AI, to match requirements worded differently (for example \"fast\" and \"loads in 2 seconds\") by meaning, with each match still checked against the original text.",
+ "Future: RAG (retrieval-augmented generation), to ask questions about an uploaded document, searching its text first so answers quote the right passage.",
  "Future: accounts and synced saved briefs, so a team can track a client's requirements across devices.",
  "Future: a formal accessibility audit and fixes.",
 ])

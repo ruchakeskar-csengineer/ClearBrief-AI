@@ -116,5 +116,5 @@ This section records Round 3 progress. The Round 2 record above is unchanged.
 - **Improvement 2, export as Word or PDF, and a shareable client link:** built and pushed (1e02143). The Word file is a `.doc` that Word opens; the PDF is made with the browser's print view.
 - **Improvement 3, missing-decision questions for payment, hosting and admin:** built and pushed (830c060). Tests: 52 pass. Offline eval: quote check 121 of 121, vague words 25 of 25, missing decisions 25 of 25. The eval expectations for 14 cases were updated after each changed case was reviewed by hand.
 - **Improvement 3, live AI-path check on at least 50 requests:** **not done.** It needs a live Anthropic key from the team. Until it runs, the AI path must not be described as tested.
-- **Documents:** the README was updated for Round 3. The PDF, the form answers and this checklist were not changed in this pass.
+- **Documents:** the README was updated for Round 3. Round 3 PDF and form answers are in `docs/round3/`. The roadmap now includes semantic AI and RAG as future work, not built in this round.
 - **Team contribution lines:** not changed. Purnashish's line still lists payment, hosting and admin questions as open, which is now done. Only Purnashish can change that line.
