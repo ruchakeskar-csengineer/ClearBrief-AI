@@ -114,3 +114,59 @@ def test_responsibility_is_labelled_as_responsibility():
     labels = {i.text: i.category for i in items}
     assert labels["Priya will review the drafts"] == "responsibility"
     assert labels["Will send the photos by 1 Feb 2027"] == "responsibility"
+
+
+def test_payment_asked_when_checkout_mentioned_without_a_decision():
+    assert "payment" in find_missing_decisions("Our online shop needs a checkout. We provide photos.")
+
+
+def test_payment_not_asked_when_gateway_named():
+    assert "payment" not in find_missing_decisions("Customers pay through Razorpay at checkout.")
+
+
+def test_payment_not_asked_when_no_payments_needed():
+    assert "payment" not in find_missing_decisions("A brochure site. No payments needed.")
+
+
+def test_payment_not_asked_without_any_payment_topic():
+    assert "payment" not in find_missing_decisions("Make a brochure website with 5 pages.")
+
+
+def test_hosting_asked_for_a_website_without_hosting_decision():
+    assert "hosting" in find_missing_decisions("Build a website with 5 pages.")
+
+
+def test_hosting_not_asked_when_host_is_named():
+    assert "hosting" not in find_missing_decisions("Build a website with 5 pages. We will host it on Vercel.")
+
+
+def test_hosting_not_asked_when_domain_is_named():
+    assert "hosting" not in find_missing_decisions("A website on our own domain, five pages.")
+
+
+def test_admin_asked_when_dashboard_or_login_mentioned():
+    assert "admin" in find_missing_decisions("Build a dashboard with login and charts.")
+
+
+def test_admin_not_asked_when_client_manages_content():
+    assert "admin" not in find_missing_decisions("A dashboard. The client can edit content themselves.")
+
+
+def test_admin_not_asked_when_no_admin_needed():
+    assert "admin" not in find_missing_decisions("A brochure website. No admin needed.")
+
+
+def test_new_questions_are_in_the_ranked_list():
+    text = "Online shop with checkout and an admin dashboard."
+    qs = build_questions([], find_missing_decisions(text), [])
+    assert any("pay on the site" in q for q in qs)
+    assert any("hosted" in q for q in qs)
+    assert any("manage it after launch" in q for q in qs)
+
+
+def test_pricing_table_alone_does_not_ask_about_payments():
+    assert "payment" not in find_missing_decisions("A landing page with a pricing table and a form.")
+
+
+def test_user_friendly_does_not_ask_about_admin():
+    assert "admin" not in find_missing_decisions("Build a user-friendly app with five screens.")

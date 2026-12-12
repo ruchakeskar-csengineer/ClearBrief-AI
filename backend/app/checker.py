@@ -71,17 +71,40 @@ def find_missing_decisions(original: str) -> List[str]:
         missing.append("content_owner")
     if not re.search(r"\b(done|finished|finish|complete|completed|accept|accepted|acceptance|definition|approve|approved|approves|sign off|signs off|signed off)\b", lower):
         missing.append("definition_of_done")
+    # The three checks below only fire when the request mentions the topic,
+    # and the request does not already say how it will be handled.
+    if re.search(PAYMENT_TOPIC, lower) and not re.search(PAYMENT_DECIDED, lower):
+        missing.append("payment")
+    if re.search(HOSTING_TOPIC, lower) and not re.search(HOSTING_DECIDED, lower):
+        missing.append("hosting")
+    if re.search(ADMIN_TOPIC, lower) and not re.search(ADMIN_DECIDED, lower):
+        missing.append("admin")
     return missing
 
+
+PAYMENT_TOPIC = r"\b(payments?|pay|paid|checkout|buy|purchases?|subscriptions?|billing|invoices?|donations?)\b"
+PAYMENT_DECIDED = (r"\b(razorpay|stripe|paypal|upi|gpay|phonepe|paytm|cash|cash on delivery|cod|bank transfer|"
+                   r"gateway|no payments?|no payment|free|not take payments?|we will handle payments?|they will handle payments?)\b")
+HOSTING_TOPIC = r"\b(websites?|web ?sites?|webapp|web app|apps?|applications?|online|go live|launch|deploy|publish)\b"
+HOSTING_DECIDED = (r"\b(hosting|hosted|host|domain|domains|server|servers|vercel|netlify|render|aws|azure|gcp|google cloud|"
+                   r"heroku|github pages|cpanel|shared hosting|no hosting|we will host|they will host|client hosts?)\b")
+ADMIN_TOPIC = r"\b(admin|admins|administrator|dashboard|back ?office|manage|management|users?(?![-\w])|accounts?|logins?|sign ?in|orders?|staff|edit content|update content)\b"
+ADMIN_DECIDED = (r"\b(no admin|no dashboard|no login|no accounts?|no sign ?in|we will manage|they will manage|team will manage|"
+                 r"client will manage|staff will manage|client can edit|client can update|client can manage|self-?managed?|"
+                 r"only (us|we|me|the team|the client) (can )?(edit|update|manage))\b")
 
 DECISION_QUESTIONS = {
     "deadline": "What is the exact deadline (date and time)?",
     "scope": "How many pages or screens are needed, and which ones?",
     "content_owner": "Who will provide the text, images and logo, and by when?",
     "definition_of_done": "What must be true for the work to count as finished?",
+    "payment": "Will clients pay on the site? If yes, which payment method or gateway, and who receives the money?",
+    "hosting": "Where will it be hosted, and who pays for and holds the domain and hosting?",
+    "admin": "Who will manage it after launch (add or edit content, see orders or users), and does that person need a login?",
 }
 # Lower number = asked first.
-PRIORITY = {"deadline": 1, "scope": 2, "definition_of_done": 3, "content_owner": 4}
+PRIORITY = {"deadline": 1, "scope": 2, "definition_of_done": 3, "content_owner": 4,
+            "payment": 5, "hosting": 6, "admin": 7}
 
 
 def build_checklist(items: List[Item]) -> List[str]:

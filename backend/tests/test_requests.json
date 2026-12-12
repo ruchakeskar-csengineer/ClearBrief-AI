@@ -9,7 +9,8 @@
     ],
     "missing": [
       "deadline",
-      "definition_of_done"
+      "definition_of_done",
+      "hosting"
     ]
   },
   {
@@ -36,7 +37,10 @@
     "id": 4,
     "text": "We need an online shop with 10 product pages and a checkout. Our team will provide product photos and descriptions by 20 Jan 2027. Finished when the client signs off.",
     "vague": [],
-    "missing": []
+    "missing": [
+      "hosting",
+      "payment"
+    ]
   },
   {
     "id": 5,
@@ -47,10 +51,11 @@
       "good"
     ],
     "missing": [
-      "deadline",
-      "scope",
       "content_owner",
-      "definition_of_done"
+      "deadline",
+      "definition_of_done",
+      "hosting",
+      "scope"
     ]
   },
   {
@@ -58,17 +63,20 @@
     "text": "Hi! Hope you're well. Just wanted to check if you can help with a small website.",
     "vague": [],
     "missing": [
-      "deadline",
-      "scope",
       "content_owner",
-      "definition_of_done"
+      "deadline",
+      "definition_of_done",
+      "hosting",
+      "scope"
     ]
   },
   {
     "id": 7,
     "text": "Build a dashboard with login, search and charts. Must work on mobile. Deliver in 2 weeks. Two screens. We provide the data. Done when tested.",
     "vague": [],
-    "missing": []
+    "missing": [
+      "admin"
+    ]
   },
   {
     "id": 8,
@@ -80,7 +88,9 @@
     "id": 9,
     "text": "Need a blog website, 6 pages. We will send all the text and images by 1 Feb 2027. Finished when approved.",
     "vague": [],
-    "missing": []
+    "missing": [
+      "hosting"
+    ]
   },
   {
     "id": 10,
@@ -91,17 +101,20 @@
       "modern"
     ],
     "missing": [
-      "deadline",
-      "scope",
       "content_owner",
-      "definition_of_done"
+      "deadline",
+      "definition_of_done",
+      "hosting",
+      "scope"
     ]
   },
   {
     "id": 11,
     "text": "Create a 4 screen mobile app for tutoring bookings. Deadline 30 Jan 2027. Tutors will provide profile photos. Completed when 10 test bookings work.",
     "vague": [],
-    "missing": []
+    "missing": [
+      "hosting"
+    ]
   },
   {
     "id": 12,
@@ -110,8 +123,9 @@
       "simple"
     ],
     "missing": [
-      "scope",
-      "definition_of_done"
+      "definition_of_done",
+      "hosting",
+      "scope"
     ]
   },
   {
@@ -126,7 +140,9 @@
     "vague": [
       "nice"
     ],
-    "missing": []
+    "missing": [
+      "hosting"
+    ]
   },
   {
     "id": 15,
@@ -161,8 +177,9 @@
       "modern"
     ],
     "missing": [
-      "scope",
-      "content_owner"
+      "content_owner",
+      "hosting",
+      "scope"
     ]
   },
   {
@@ -170,6 +187,8 @@
     "text": "Hello team, thanks for taking this on. We run a bakery in Pune and want a website to take online orders. It should have a menu page, an about page and a contact form. We will send the photos and the menu text by 10 January 2027. The site must work well on phones. Finished when we approve it. Budget is limited.",
     "vague": [],
     "missing": [
+      "admin",
+      "hosting",
       "scope"
     ]
   },
@@ -214,7 +233,9 @@
     "vague": [
       "asap"
     ],
-    "missing": []
+    "missing": [
+      "hosting"
+    ]
   },
   {
     "id": 24,
@@ -233,6 +254,7 @@
     "text": "Rebuild our old website. The client will provide all images. Deadline 31 March 2027. Done when approved.",
     "vague": [],
     "missing": [
+      "hosting",
       "scope"
     ]
   }
