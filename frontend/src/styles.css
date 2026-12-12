@@ -1235,3 +1235,7 @@ table.reviews th { color: var(--blue); }
   background: rgba(128, 128, 128, 0.08);
   font-size: 0.9rem;
 }
+
+/* Client page (questions from the team) */
+.client-q { margin: 14px 0; display: grid; gap: 6px; }
+.client-q textarea { width: 100%; }

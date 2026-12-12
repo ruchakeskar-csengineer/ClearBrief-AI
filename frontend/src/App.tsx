@@ -3,6 +3,8 @@ import type { MouseEvent } from "react";
 import { API_URL, extractFile, fetchPublicReviews, reviewRequest, submitFeedback } from "./api";
 import type { FeedbackInput, StoredReview } from "./api";
 import { downloadText } from "./download";
+import { clientLink, downloadWord, printBrief, questionsFromText } from "./exportBrief";
+import ClientPage from "./ClientPage";
 import { addSavedBrief, deleteSavedBrief, giveSaveConsent, hasSaveConsent, loadSavedBriefs } from "./savedBriefs";
 import type { SavedBrief } from "./savedBriefs";
 import Character from "./Character";
@@ -388,6 +390,7 @@ export default function App() {
 
   if (onReviews) return <ReviewsAdmin />;
   if (onHow) return <HowPage />;
+  if (route.startsWith("#client=")) return <ClientPage encoded={route.slice("#client=".length)} />;
 
   return (
     <div className="page">
@@ -671,6 +674,29 @@ export default function App() {
                 <button onClick={() => downloadText("briefready-checklist.txt", checklistText)}>Download checklist (.txt)</button>
                 <button onClick={() => copy(questionsText, "Questions")}>Copy questions</button>
                 <button onClick={saveBrief}>Save brief on this device</button>
+                <button onClick={() => downloadWord("BriefReady brief", briefText)}>Download as Word (.doc)</button>
+                <button
+                  onClick={() => {
+                    if (!printBrief("BriefReady brief", briefText)) {
+                      setSaveNote("Your browser blocked the print window. Allow pop-ups for this site, then try again.");
+                    }
+                  }}
+                >
+                  Print or save as PDF
+                </button>
+                <button
+                  onClick={async () => {
+                    const link = clientLink({ title: "BriefReady brief", questions: questionsFromText(questionsText) });
+                    try {
+                      await navigator.clipboard.writeText(link);
+                      setSaveNote("Client link copied. Send it to the client. They answer the questions and send the answers back to you.");
+                    } catch {
+                      setSaveNote("Could not copy the link automatically. Long links can also be cut off by some apps, so check it before sending.");
+                    }
+                  }}
+                >
+                  Copy client link
+                </button>
                 <a className="ghost link-button" href={mailtoHref}>Email questions to client</a>
               </div>
               {askConsent && (
