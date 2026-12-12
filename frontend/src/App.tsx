@@ -3,6 +3,8 @@ import type { MouseEvent } from "react";
 import { API_URL, extractFile, fetchPublicReviews, reviewRequest, submitFeedback } from "./api";
 import type { FeedbackInput, StoredReview } from "./api";
 import { downloadText } from "./download";
+import { addSavedBrief, deleteSavedBrief, giveSaveConsent, hasSaveConsent, loadSavedBriefs } from "./savedBriefs";
+import type { SavedBrief } from "./savedBriefs";
 import Character from "./Character";
 import ReviewsAdmin from "./ReviewsAdmin";
 import type { ReviewResult } from "./types";
@@ -183,6 +185,11 @@ export default function App() {
   // On phones, one section is shown at a time. Choose it with the tabs above the columns.
   const [phoneSection, setPhoneSection] = useState<"confirmed" | "unclear" | "missing">("confirmed");
   const [exampleNote, setExampleNote] = useState<string | null>(null);
+  // Saved briefs live only in this browser. Consent is asked before the first save.
+  const [savedBriefs, setSavedBriefs] = useState<SavedBrief[]>(() => loadSavedBriefs());
+  const [askConsent, setAskConsent] = useState(false);
+  const [saveNote, setSaveNote] = useState<string | null>(null);
+  const [viewingId, setViewingId] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const [uploadingId, setUploadingId] = useState<number | null>(null);
   // The inputs as they were when the last review ran, so each point can show its source.
@@ -249,6 +256,31 @@ export default function App() {
     setNextId(2);
     setActiveSample(index);
     setError(null);
+  }
+
+  function doSaveBrief() {
+    const title = summary.split("\n").find((l) => l.trim()) ?? "Untitled brief";
+    const next = addSavedBrief(title, briefText);
+    if (next) {
+      setSavedBriefs(next);
+      setSaveNote("Brief saved on this device.");
+    } else {
+      setSaveNote("Could not save. This browser may be blocking storage. You can still copy or download the brief.");
+    }
+  }
+
+  function saveBrief() {
+    if (!hasSaveConsent()) {
+      setAskConsent(true);
+      return;
+    }
+    doSaveBrief();
+  }
+
+  function agreeAndSave() {
+    giveSaveConsent();
+    setAskConsent(false);
+    doSaveBrief();
   }
 
   // Loads the first example only. The user then presses Review, so they see each step.
@@ -638,8 +670,22 @@ export default function App() {
                 <button onClick={() => copy(checklistText, "Checklist")}>Copy checklist</button>
                 <button onClick={() => downloadText("briefready-checklist.txt", checklistText)}>Download checklist (.txt)</button>
                 <button onClick={() => copy(questionsText, "Questions")}>Copy questions</button>
+                <button onClick={saveBrief}>Save brief on this device</button>
                 <a className="ghost link-button" href={mailtoHref}>Email questions to client</a>
               </div>
+              {askConsent && (
+                <div className="consent-box" role="dialog" aria-label="Save this brief">
+                  <p>
+                    <b>Save this brief in this browser?</b> It stays on this device only, and nothing is sent to our
+                    server. You can view, download or delete it at any time under Saved briefs.
+                  </p>
+                  <div className="row">
+                    <button className="primary" onClick={agreeAndSave}>Yes, save it</button>
+                    <button onClick={() => setAskConsent(false)}>Cancel</button>
+                  </div>
+                </div>
+              )}
+              {saveNote && <p className="muted small" role="status">{saveNote}</p>}
             </section>
           </>
         )}
@@ -653,6 +699,37 @@ export default function App() {
       </main>
 
       {copied && <div className="toast" role="status">{copied} copied</div>}
+
+      <section className="card saved-briefs" aria-labelledby="saved-title">
+        <div className="card-head">
+          <h2 id="saved-title">Saved briefs</h2>
+          <span className="muted small">Kept in this browser only.</span>
+        </div>
+        {savedBriefs.length === 0 && <p className="muted">No saved briefs yet. Save one from the editable brief above.</p>}
+        {savedBriefs.map((b) => (
+          <article className="saved-item" key={b.id}>
+            <div className="row">
+              <b>{b.title}</b>
+              <span className="muted small">{new Date(b.savedAt).toLocaleString()}</span>
+            </div>
+            <div className="row copy-row">
+              <button onClick={() => setViewingId(viewingId === b.id ? null : b.id)}>
+                {viewingId === b.id ? "Hide" : "View"}
+              </button>
+              <button onClick={() => downloadText(`briefready-saved-${b.id}.txt`, b.text)}>Download (.txt)</button>
+              <button
+                onClick={() => {
+                  setSavedBriefs(deleteSavedBrief(b.id));
+                  if (viewingId === b.id) setViewingId(null);
+                }}
+              >
+                Delete
+              </button>
+            </div>
+            {viewingId === b.id && <pre className="saved-text">{b.text}</pre>}
+          </article>
+        ))}
+      </section>
 
       <section className="card how-teaser" aria-label="About BriefReady">
         <p>

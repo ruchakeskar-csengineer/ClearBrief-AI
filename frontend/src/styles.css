@@ -1210,3 +1210,28 @@ table.reviews th { color: var(--blue); }
   .columns.show-missing .col.confirmed,
   .columns.show-missing .col.unclear { display: none; }
 }
+
+/* Saved briefs (kept in this browser only) */
+.consent-box {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid rgba(var(--amber-rgb, 255, 190, 60), 0.7);
+  border-radius: 12px;
+  background: rgba(var(--amber-rgb, 255, 190, 60), 0.12);
+}
+.consent-box p { margin: 0 0 8px; }
+.saved-briefs { margin-top: 16px; }
+.saved-item {
+  padding: 10px 0;
+  border-top: 1px solid rgba(128, 128, 128, 0.3);
+}
+.saved-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 10px;
+  border-radius: 8px;
+  background: rgba(128, 128, 128, 0.08);
+  font-size: 0.9rem;
+}
