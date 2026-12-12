@@ -92,7 +92,7 @@ const FEATURES = [
   },
   {
     title: "Editable brief",
-    text: "The result is a brief you can change before you use it. Copy it, download it as a .txt file, or paste it into an email.",
+    text: "The result is a brief you can change before you use it. Copy it, download it as a .txt or Word file, print it as a PDF, or paste it into an email. You can also save it on this device, or copy a link for the client to answer the questions.",
   },
 ];
 
