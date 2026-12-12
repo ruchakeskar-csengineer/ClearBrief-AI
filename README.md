@@ -35,6 +35,9 @@ No sign-in is needed.
 - **See where each point came from.** Each Confirmed and Unclear point shows its source, such as "Source: Email", and its exact quote.
 - **Try an example.** A button loads an example request, so new users can see the result straight away. Three named samples are also available.
 - **Edit and copy the brief.** Copy the full brief, the checklist or the questions, or download the brief as a `.txt` file.
+- **Save a brief on this device.** You are asked for consent first. Saved briefs are kept only in this browser, can be reopened, and can be deleted at any time. Nothing is sent to the server.
+- **Export the brief.** Download it as a Word-readable `.doc` file, or open a print view and choose *Save as PDF*.
+- **Share a client link.** Copy a link for the client. The client opens it, types an answer to each question, and copies the answers back to your team. Nothing is stored on the server, so the questions are carried inside the link: do not put private details in them.
 - **Download the checklist** as a `.txt` file, or copy it.
 - **Email the client questions** with one click. The email opens with the ranked questions already written in.
 - **Pick a look.** Three themes: Neon retro (the default), Dreamy pastel and Cottagecore. The choice is remembered on your device.
@@ -62,7 +65,7 @@ cd backend
 python3 -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python -m pytest -q                # runs the 39 tests
+python -m pytest -q                # runs the 52 tests
 uvicorn app.main:app --reload --port 8000
 ```
 
@@ -80,7 +83,7 @@ npm run dev                        # opens on http://localhost:5173
 
 1. **Extract:** the server splits the request into sentences, then into requirement pieces at commas, "and", "with", "then", "but" and "plus". Each piece becomes a Confirmed item. Each vague word becomes its own Unclear item, so the rest of the piece stays Confirmed. The rule-based extractor is used by default. If `ANTHROPIC_API_KEY` is set, an AI model is used instead, and its items go through the same quote check.
 2. **Verify:** every item's quote is checked word for word against the original. Items that fail are removed and counted.
-3. **Check:** vague words are flagged, and four key decisions (deadline, scope, content owner, definition of done) are looked for.
+3. **Check:** vague words are flagged, and four key decisions (deadline, scope, content owner, definition of done) are looked for. Payment, hosting and admin questions are added only when the request mentions that topic and does not already settle it.
 4. **Build:** the checklist, the client questions and the brief are generated from the confirmed and missing items. Each vague word is asked about once.
 
 Example: "Build a modern e-commerce website with product listings and complete it within 30 days." gives 3 Confirmed items (the e-commerce website, product listings, the 30-day timeline), 1 Unclear item (*modern*), and 2 Missing decisions (scope and content owner).
@@ -104,13 +107,13 @@ Server (FastAPI, Python)
    └─ main.py        the routes, and saving and reading reviews
 ```
 
-The review and the brief are not stored. Each review runs, returns its result, and is forgotten. The browser keeps the editable brief only while the page is open. The only stored data is the reviews from the review form, and the team's replies to them. Reviews are kept in a Google Sheet, which keeps them permanently (see Privacy below).
+The review and the brief are not stored on the server. Each review runs, returns its result, and is forgotten. The browser keeps the editable brief while the page is open. A brief is kept in the browser only if you choose to save it (see "Save a brief on this device"). The only data stored on the server is the reviews from the review form, and the team's replies to them. Reviews are kept in a Google Sheet, which keeps them permanently (see Privacy below).
 
 ## Main technical decisions
 
 - **Rules first, AI optional.** The default extractor is rule-based, so the product works for anyone without an API key and its results are repeatable. An AI model can be switched on with an environment variable.
 - **Quote check on every item.** Any AI or rule output must match words in the original text, or the item is removed. This keeps the "never a guess presented as fact" rule true whichever extractor runs.
-- **Missing decisions are checked, not guessed.** The product looks for four things every project needs. If none is found, it lists the decision as missing.
+- **Missing decisions are checked, not guessed.** The product looks for four things every project needs, and adds payment, hosting and admin questions when the request raises those topics. If none is found, it lists the decision as missing.
 - **Several inputs are joined into one text.** The same checks run on all of them, so a point from an email and a point from a chat are treated the same way.
 - **One page, no sign-in.** Everything runs on one screen, so anyone can try it without creating an account.
 - **Speed.** The hero picture is a 65 KB WebP. The page warms up the free backend as soon as it opens, and uploads are read only up to the 5 MB limit.
@@ -181,6 +184,9 @@ frontend/
   src/Character.tsx     the hero picture
   src/api.ts            calls the backend
   src/download.ts       saves the brief as a text file
+  src/savedBriefs.ts    saves and reopens briefs in this browser, with consent
+  src/exportBrief.ts    Word file, print view, and the client-link encoding
+  src/ClientPage.tsx    the page a client opens from a link to answer the questions
   src/styles.css        the three themes and the layout
   public/hero-character.webp   the hero picture
 docs/
@@ -192,7 +198,7 @@ docs/
 
 Run from `backend/`:
 
-- `python -m pytest -q`: **39 tests pass**. They cover the checks, file reading, the review and upload routes, saving reviews, and team replies.
+- `python -m pytest -q`: **52 tests pass**. They cover the checks (including payment, hosting and admin), file reading, the review and upload routes, saving reviews, and team replies.
 - `python -m tests.eval_requests`: results on the 25-request set:
   - Quote check: 121 of 121 extracted items passed
   - Vague-word detection: 25 of 25 requests correct
@@ -204,7 +210,7 @@ Browser checks (headless Chromium, run by the team): the main flows were checked
 
 ## Privacy, security and accessibility
 
-- **Privacy:** client requests, uploaded files and briefs are not stored. They are processed in memory and returned to the browser. **Reviews from the review form are stored** in a Google Sheet, with the name, role, rating and comments you type, and any team reply is stored in the same row. Do not paste private or confidential information into the review form. If you turn on the AI model, the text you review is sent to that third-party model; do not paste data you are not allowed to share.
+- **Privacy:** client requests and uploaded files are not stored. They are processed in memory and returned to the browser. A brief is stored only in the browser of the person who chooses to save it, and can be deleted there. A client link carries its questions inside the link itself, so anyone with the link can read them. **Reviews from the review form are stored** in a Google Sheet, with the name, role, rating and comments you type, and any team reply is stored in the same row. Do not paste private or confidential information into the review form. If you turn on the AI model, the text you review is sent to that third-party model; do not paste data you are not allowed to share.
 - **Security:** only the frontend's address can call the API (set by `CLEARBRIEF_ORIGINS`). Uploads are limited to 5 MB and to the file types above. Reading the reviews needs the `FEEDBACK_TOKEN` secret. The API key, if used, is kept on the server and never sent to the browser.
 - **Human oversight:** the product never sends anything to a client. A person reads and approves every brief.
 - **Accessibility:** buttons and fields have labels, and every control can be used from the keyboard. Motion is turned off for people who prefer reduced motion. Buttons are at least 44 px tall for touch screens. A formal accessibility audit has not been done yet.
@@ -231,7 +237,7 @@ Reviews live in the Google Sheet, so a server restart does not remove them. A re
 - The rule-based extractor works sentence by sentence. It can miss unusual wording.
 - Scanned PDFs have no readable text, so the app asks the user to paste the text instead.
 - The AI path needs a key and has not yet been tested with a live key.
-- Briefs are not saved. Reviews are kept in the Google Sheet. The server keeps only a temporary copy, which can reset.
+- Saved briefs live only in the browser that saved them. They are not synced between devices, and clearing site data removes them. Reviews are kept in the Google Sheet. The server keeps only a temporary copy, which can reset.
 - The test results come from requests the team wrote, not from real client requests yet.
 - The hero picture is neon, so it contrasts with the pastel and cottagecore themes.
 

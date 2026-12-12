@@ -104,3 +104,17 @@ Each member must confirm their own line before submitting. Judges may ask any me
 - **Minakshee Yadav, Frontend Developer (in her own words):** Tested the deployed website on mobile and laptop devices; tested all three sample requests and an additional custom request; verified file upload for TXT, MD, DOCX and PDF; tested the Download Brief and Email Questions to Client features; reviewed the frontend UI/UX, readability and overall user experience; checked mobile responsiveness and keyboard accessibility; identified bugs and usability issues and documented suggestions for the frontend design and functionality; captured screenshots and documented testing observations for the project documentation.
 
 Do not submit a contribution line that a member has not confirmed.
+
+
+---
+
+## Round 3 status (added 12 Dec 2026)
+
+This section records Round 3 progress. The Round 2 record above is unchanged.
+
+- **Improvement 1, save and reopen briefs with consent and delete:** built and pushed (b806cbc). Stored only in the browser on the user's device.
+- **Improvement 2, export as Word or PDF, and a shareable client link:** built and pushed (1e02143). The Word file is a `.doc` that Word opens; the PDF is made with the browser's print view.
+- **Improvement 3, missing-decision questions for payment, hosting and admin:** built and pushed (830c060). Tests: 52 pass. Offline eval: quote check 121 of 121, vague words 25 of 25, missing decisions 25 of 25. The eval expectations for 14 cases were updated after each changed case was reviewed by hand.
+- **Improvement 3, live AI-path check on at least 50 requests:** **not done.** It needs a live Anthropic key from the team. Until it runs, the AI path must not be described as tested.
+- **Documents:** the README was updated for Round 3. The PDF, the form answers and this checklist were not changed in this pass.
+- **Team contribution lines:** not changed. Purnashish's line still lists payment, hosting and admin questions as open, which is now done. Only Purnashish can change that line.
